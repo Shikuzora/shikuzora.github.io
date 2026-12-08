@@ -1,0 +1,2240 @@
+<!-- Copyright (c) 2026 Shikuzora (シクゾラ) - https://youtube.com/@Shikuzora - All Rights Reserved. Unauthorized copying or redistribution is prohibited. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shikuzora (シクゾラ) — Free Public Web Tools</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #07070b;
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 85, 0, 0.10) 0%, rgba(7, 7, 11, 0) 60%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Shared Stage Container */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* STAGE 0: Tap to Start */
+    #stage-idle { cursor: pointer; }
+    .pulse-ring {
+      width: 84px; height: 84px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 94, 0, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      margin-bottom: 24px;
+      box-shadow: 0 0 30px rgba(255, 85, 0, 0.25);
+    }
+    .pulse-ring::before, .pulse-ring::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 94, 0, 0.35);
+      animation: ripple 2.4s infinite ease-out;
+    }
+    .pulse-ring::after { animation-delay: 1.2s; }
+    .pulse-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: #ff5500;
+      box-shadow: 0 0 18px #ff5500;
+    }
+    .idle-title {
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+    }
+    .idle-sub {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* STAGE 1: 20-Second Logo Showcase */
+    .logo-wrap {
+      width: min(340px, 82vw);
+      filter: drop-shadow(0 0 32px rgba(255, 85, 0, 0.28));
+      animation: floatLogo 5s ease-in-out infinite;
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .ring-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+    }
+    .stage-logo.active .ring-path {
+      animation: drawRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.25s;
+    }
+    @keyframes drawRing { to { stroke-dashoffset: 0; } }
+
+    .oval-shape {
+      transform-origin: 160px 100px;
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    .stage-logo.active .oval-shape {
+      animation: popOval 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popOval { to { transform: scale(1); opacity: 1; } }
+
+    .brand-name {
+      margin-top: 18px;
+      font-size: clamp(2rem, 7vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: #ffffff;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .stage-logo.active .brand-name { animation: fadeUp 1s ease forwards 0.9s; }
+
+    .brand-jp {
+      margin-top: 8px;
+      font-size: clamp(1rem, 3.5vw, 1.35rem);
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      padding-left: 0.35em;
+      color: #ff5500;
+      text-shadow: 0 0 18px rgba(255, 85, 0, 0.45);
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .stage-logo.active .brand-jp { animation: fadeUp 1s ease forwards 1.35s; }
+
+    .brand-tag {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      opacity: 0;
+    }
+    .stage-logo.active .brand-tag { animation: fadeUp 1s ease forwards 1.8s; }
+
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    .progress-track {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(260px, 65vw);
+      height: 3px;
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff5500, #ff8833);
+      box-shadow: 0 0 12px #ff5500;
+    }
+    .stage-logo.active .progress-fill { animation: fill20s 20s linear forwards; }
+    @keyframes fill20s { from { width: 0%; } to { width: 100%; } }
+
+    /* Glass Cards (Stages 2 & 3) */
+    .card {
+      width: min(520px, 94vw);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 24px;
+      border-radius: 22px;
+      background: rgba(14, 14, 22, 0.86);
+      border: 1px solid rgba(255, 94, 0, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 85, 0, 0.08);
+    }
+
+    .pill {
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 85, 0, 0.14);
+      border: 1px solid rgba(255, 85, 0, 0.35);
+      color: #ff7733;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .pill-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #ff5500;
+      box-shadow: 0 0 8px #ff5500;
+    }
+    .card h1 {
+      font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .card p {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    /* Scrollable Terms Box (Stage 2) */
+    .policy-box {
+      text-align: left;
+      margin: 14px 0 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(7, 7, 12, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      overflow-y: auto;
+      max-height: 44vh;
+      user-select: text;
+    }
+    .policy-box::-webkit-scrollbar,
+    #stage-lab::-webkit-scrollbar { width: 6px; }
+    .policy-box::-webkit-scrollbar-track,
+    #stage-lab::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 99px; }
+    .policy-box::-webkit-scrollbar-thumb,
+    #stage-lab::-webkit-scrollbar-thumb { background: rgba(255, 85, 0, 0.55); border-radius: 99px; }
+
+    .policy-item { margin-bottom: 14px; }
+    .policy-item:last-child { margin-bottom: 0; }
+    .policy-item h3 {
+      font-size: 0.84rem;
+      color: #ff7b33;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .policy-item p {
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Consent Checkbox */
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 85, 0, 0.07);
+      border: 1px solid rgba(255, 85, 0, 0.22);
+      cursor: pointer;
+    }
+    .consent-row input[type="checkbox"] {
+      margin-top: 2px;
+      width: 18px; height: 18px;
+      accent-color: #ff5500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .consent-row span {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .link-note {
+      font-size: 0.84rem !important;
+      color: #ff8844 !important;
+      background: rgba(255, 85, 0, 0.08);
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin: 16px 0 20px;
+      border: 1px dashed rgba(255, 85, 0, 0.35);
+    }
+
+    .channel-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.65);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .channel-link:hover { color: #ff7733; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff5500, #ff7a1a);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 85, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(255, 85, 0, 0.5);
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Replay button in top-right */
+    #replay-btn {
+      position: fixed;
+      top: 16px; right: 16px;
+      z-index: 20;
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 15, 22, 0.78);
+      backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    #replay-btn.visible { opacity: 1; pointer-events: auto; }
+    #replay-btn:hover { color: #fff; border-color: rgba(255, 85, 0, 0.6); }
+
+    /* =======================================================
+       STAGE 4: SHIKUZORA PRO OFFLINE STUDIO (WORKSHOP SUITE)
+       ======================================================= */
+    #stage-lab {
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding: 58px 16px 40px;
+      text-align: left;
+    }
+
+    .lab-shell {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Brand + Subscribe Header */
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 20px;
+      background: rgba(14, 14, 22, 0.84);
+      border: 1px solid rgba(255, 94, 0, 0.28);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+    .lab-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lab-mini-logo {
+      width: 46px; height: 32px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(255, 85, 0, 0.45));
+    }
+    .lab-brand-text h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fff;
+    }
+    .lab-brand-text h2 span {
+      color: #ff6a1a;
+      font-weight: 600;
+      margin-left: 6px;
+      font-size: 0.86rem;
+    }
+    .lab-brand-text p {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.56);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Glowing YouTube Subscribe Button */
+    .btn-subscribe {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff1e1e, #ff5500);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      box-shadow: 0 0 24px rgba(255, 50, 20, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: subGlow 2.8s ease-in-out infinite;
+    }
+    .btn-subscribe:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 34px rgba(255, 65, 20, 0.7);
+    }
+    .btn-subscribe svg { width: 18px; height: 18px; fill: currentColor; }
+    @keyframes subGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 50, 20, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(255, 85, 0, 0.75); }
+    }
+
+    .btn-ghost {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255, 85, 0, 0.55);
+      color: #fff;
+      background: rgba(255, 85, 0, 0.12);
+    }
+
+    /* Tool Tabs */
+    .tool-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 740px) {
+      .tool-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tool-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(14, 14, 22, 0.78);
+      backdrop-filter: blur(12px);
+      color: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      text-align: left;
+    }
+    .tool-tab:hover {
+      border-color: rgba(255, 85, 0, 0.45);
+      transform: translateY(-2px);
+      color: #fff;
+    }
+    .tool-tab.active {
+      background: linear-gradient(145deg, rgba(255, 85, 0, 0.22), rgba(18, 16, 26, 0.92));
+      border-color: #ff5500;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(255, 85, 0, 0.2);
+    }
+    .tool-tab .t-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-tab .t-sub {
+      font-size: 0.71rem;
+      color: rgba(255, 255, 255, 0.52);
+    }
+    .tool-tab.active .t-sub { color: #ff9966; }
+
+    /* Main Active Tool Panel */
+    .tool-panel {
+      display: none;
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(14, 14, 22, 0.86);
+      border: 1px solid rgba(255, 94, 0, 0.26);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: panelIn 0.35s ease;
+    }
+    .tool-panel.active { display: block; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .panel-head h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .panel-head p {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.58);
+      margin-top: 3px;
+    }
+    .free-badge {
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Shared Dropzone & Controls */
+    .dropzone {
+      border: 1.5px dashed rgba(255, 85, 0, 0.45);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      background: rgba(255, 85, 0, 0.05);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      background: rgba(255, 85, 0, 0.12);
+      border-color: #ff6a1a;
+    }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .dropzone strong {
+      display: block;
+      font-size: 0.96rem;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+    .dropzone span {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .control-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(7, 7, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 6px;
+    }
+    .field label span { color: #ff7b33; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .chip:hover, .chip.active {
+      background: rgba(255, 85, 0, 0.22);
+      border-color: #ff5500;
+      color: #fff;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 18, 28, 0.9);
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      border-color: #ff5500;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ff5500;
+      cursor: pointer;
+    }
+
+    .preview-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(7, 7, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      gap: 12px;
+      text-align: center;
+    }
+    .preview-box img, .preview-box canvas {
+      max-width: 100%;
+      max-height: 290px;
+      border-radius: 10px;
+      object-fit: contain;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .stat-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-pill {
+      padding: 9px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: center;
+    }
+    .stat-pill small {
+      display: block;
+      font-size: 0.66rem;
+      color: rgba(255, 255, 255, 0.48);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stat-pill strong {
+      font-size: 0.88rem;
+      color: #fff;
+    }
+    .stat-pill.good strong { color: #4ade80; }
+
+    /* PDF Page List */
+    .pdf-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .pdf-item {
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(7, 7, 12, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: center;
+    }
+    .pdf-item img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .pdf-item-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .mini-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .mini-btn {
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #ff5500; border-color: #ff5500; }
+
+    /* Mockup Swatches */
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .swatch {
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .swatch:hover { transform: scale(1.07); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.4); }
+
+    /* Focus Timer Ring */
+    .focus-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .focus-wrap { grid-template-columns: 1fr; }
+    }
+    .timer-ring-box {
+      position: relative;
+      width: 230px; height: 230px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-ring-box svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+    .timer-display {
+      text-align: center;
+      z-index: 2;
+    }
+    .timer-digits {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      text-shadow: 0 0 22px rgba(255, 85, 0, 0.35);
+    }
+    .timer-mode-lbl {
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ff7b33;
+      margin-top: 4px;
+    }
+    .timer-btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    /* Footer CTA inside Lab */
+    .lab-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(14, 14, 22, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Success Toast with Subscribe Prompt */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(16, 16, 26, 0.96);
+      border: 1px solid rgba(255, 85, 0, 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      max-width: 92vw;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast-msg { font-size: 0.83rem; color: #fff; font-weight: 600; }
+    #toast-sub {
+      padding: 7px 12px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #ff1e1e, #ff5500);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg"></canvas>
+  <div class="ambient"></div>
+
+  <button id="replay-btn" title="Replay animation">↺ Replay</button>
+
+  <!-- STAGE 0: Tap Anywhere -->
+  <section id="stage-idle" class="stage active">
+    <div class="pulse-ring"><div class="pulse-dot"></div></div>
+    <div class="idle-title">Tap Anywhere</div>
+    <div class="idle-sub">SHIKUZORA • シクゾラ</div>
+  </section>
+
+  <!-- STAGE 1: 20-Second Animated Logo Showcase -->
+  <section id="stage-logo" class="stage stage-logo">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 320 200" width="100%" height="100%" aria-label="Shikuzora Logo">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff3c00" />
+            <stop offset="50%" stop-color="#ff6a00" />
+            <stop offset="100%" stop-color="#ff9933" />
+          </linearGradient>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g transform="rotate(-17 160 100)">
+          <path class="ring-path"
+                d="M 28 100 A 132 20 0 0 1 292 100"
+                fill="none" stroke="url(#ringGrad)" stroke-width="7.5"
+                stroke-linecap="round" filter="url(#glow)" />
+        </g>
+
+        <ellipse class="oval-shape" cx="160" cy="100" rx="68" ry="44"
+                 fill="#040406" stroke="rgba(255,255,255,0.09)" stroke-width="1.5" />
+
+        <g transform="rotate(-17 160 100)">
+          <path class="ring-path"
+                d="M 28 100 A 132 20 0 0 0 292 100"
+                fill="none" stroke="#07070b" stroke-width="14"
+                stroke-linecap="round" />
+          <path class="ring-path"
+                d="M 28 100 A 132 20 0 0 0 292 100"
+                fill="none" stroke="url(#ringGrad)" stroke-width="8.5"
+                stroke-linecap="round" filter="url(#glow)" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="brand-name">SHIKUZORA</div>
+    <div class="brand-jp">シクゾラ</div>
+    <div class="brand-tag">Code • Systems • Free Public Tools</div>
+
+    <div class="progress-track">
+      <div class="progress-fill"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: Strict Privacy Policy & Legal Terms Gate (100% Unchanged) -->
+  <section id="stage-terms" class="stage">
+    <div class="card">
+      <div class="pill"><span class="pill-dot"></span>Privacy Policy &amp; Terms</div>
+      <h1>Read Before Continuing</h1>
+      <p style="font-size:0.83rem;">Please review our safety, privacy, and legal terms below.</p>
+
+      <div class="policy-box">
+        <div class="policy-item">
+          <h3>1. 100% Offline Local Processing &amp; Zero Data Collection</h3>
+          <p>All animations and tools built by Shikuzora run locally inside your own web browser. Shikuzora does NOT collect, track, store, upload, or sell any personal data, files, cookies, or analytics. Static webpage delivery is hosted by GitHub Pages under GitHub's standard privacy terms.</p>
+        </div>
+
+        <div class="policy-item">
+          <h3>2. Logo, Design &amp; Visual Disclaimer</h3>
+          <p>The Shikuzora (シクゾラ) logo, colors, and animations are minimalist visual artwork created for this project and may vary or be updated at any time. We make no claim of exclusive ownership over generic geometric shapes; any resemblance to existing marks or brands is purely unintentional and coincidental.</p>
+        </div>
+
+        <div class="policy-item">
+          <h3>3. Free "As-Is" Use &amp; No Liability</h3>
+          <p>Everything on this page is provided 100% free for educational and personal use on an "as-is" basis with no warranties of any kind. You use these tools voluntarily at your own discretion, and Shikuzora is not responsible for any device issues, data loss, or misuse.</p>
+        </div>
+
+        <div class="policy-item">
+          <h3>4. YouTube Terms &amp; Platform Independence</h3>
+          <p>This website is an independent project by YouTube channel <strong>Shikuzora (@Shikuzora)</strong>. It follows YouTube's Terms of Service and Community Guidelines and is NOT affiliated with, sponsored by, or endorsed by YouTube, Google, or GitHub.</p>
+        </div>
+
+        <div class="policy-item">
+          <h3>5. Official Channel &amp; Anti-Scam Safety Notice</h3>
+          <p>Official YouTube: <strong>youtube.com/@Shikuzora</strong><br>
+             Official Contact: <strong>shikuzora.official@gmail.com</strong><br>
+             Shikuzora has NO WhatsApp or Telegram groups and will NEVER ask for your bank details, card numbers, UPI PIN, OTPs, passwords, or personal IDs.</p>
+        </div>
+      </div>
+
+      <label class="consent-row" for="agree-check">
+        <input type="checkbox" id="agree-check" />
+        <span>I have read and accept the Shikuzora Privacy Policy, offline safety notice, and Terms of Use.</span>
+      </label>
+
+      <button class="btn-primary" id="accept-btn" disabled>Accept &amp; Continue →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 3: Public Announcement & Go to Development -->
+  <section id="stage-dev" class="stage">
+    <div class="card">
+      <div class="pill"><span class="pill-dot"></span>Verified Safe • 100% Free</div>
+      <h1>Created Free for the Public</h1>
+      <p>
+        We built this space completely free and 100% safe for everyone—zero installs, zero data tracking, running directly in your browser.
+      </p>
+      <p class="link-note">
+        Visit anytime via our official GitHub link in the YouTube description &amp; channel profile.
+      </p>
+      <button class="btn-primary" id="go-dev-btn">Go to Development →</button>
+      <a class="channel-link" href="https://www.youtube.com/@Shikuzora?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
+        Official Channel: youtube.com/@Shikuzora ↗
+      </a>
+    </div>
+  </section>
+
+  <!-- STAGE 4: SHIKUZORA PRO OFFLINE STUDIO -->
+  <section id="stage-lab" class="stage">
+    <div class="lab-shell">
+
+      <!-- Top Header Bar -->
+      <header class="lab-header">
+        <div class="lab-brand">
+          <svg class="lab-mini-logo" viewBox="0 0 320 200" aria-hidden="true">
+            <g transform="rotate(-17 160 100)">
+              <path d="M 28 100 A 132 20 0 0 1 292 100" fill="none" stroke="#ff5500" stroke-width="10" stroke-linecap="round"/>
+            </g>
+            <ellipse cx="160" cy="100" rx="68" ry="44" fill="#040406" stroke="rgba(255,255,255,0.16)" stroke-width="3"/>
+            <g transform="rotate(-17 160 100)">
+              <path d="M 28 100 A 132 20 0 0 0 292 100" fill="none" stroke="#07070b" stroke-width="18" stroke-linecap="round"/>
+              <path d="M 28 100 A 132 20 0 0 0 292 100" fill="none" stroke="#ff6a1a" stroke-width="11" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="lab-brand-text">
+            <h2>SHIKUZORA<span>シクゾラ</span></h2>
+            <p>Pro Offline Tools • 0% Ads • 0% Watermarks • 100% Free</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn-ghost" id="view-policy-btn">Policy</button>
+          <a class="btn-subscribe" href="https://www.youtube.com/@Shikuzora?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.4-1.9.5-3.9.5-5.8s-.1-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            Subscribe @Shikuzora
+          </a>
+        </div>
+      </header>
+
+      <!-- 4-Tool Selector Tabs -->
+      <nav class="tool-tabs" role="tablist">
+        <button class="tool-tab active" data-tool="compress">
+          <span class="t-title">⚡ Exact-KB Compressor</span>
+          <span class="t-sub">Hit 20KB / 50KB / 100KB fast</span>
+        </button>
+        <button class="tool-tab" data-tool="pdf">
+          <span class="t-title">📄 Image → PDF Maker</span>
+          <span class="t-sub">Multi-page, zero watermarks</span>
+        </button>
+        <button class="tool-tab" data-tool="mockup">
+          <span class="t-title">✨ Pro Mockup Studio</span>
+          <span class="t-sub">Paid-grade screenshot frames</span>
+        </button>
+        <button class="tool-tab" data-tool="focus">
+          <span class="t-title">🎧 Deep Focus Audio</span>
+          <span class="t-sub">Timer + offline sound synth</span>
+        </button>
+      </nav>
+
+      <!-- ==================== TOOL 1: EXACT-KB COMPRESSOR ==================== -->
+      <div class="tool-panel active" id="panel-compress">
+        <div class="panel-head">
+          <div>
+            <h3>Exact-KB Photo Compressor &amp; Resizer</h3>
+            <p>Perfect for exam portals, ID photos, and fast web uploads—never leaves your device.</p>
+          </div>
+          <span class="free-badge">100% Offline</span>
+        </div>
+
+        <div class="dropzone" id="comp-drop">
+          <input type="file" id="comp-input" accept="image/*" />
+          <strong>Drop or Click to Select an Image</strong>
+          <span>Supports JPG, PNG, WebP • Runs 100% locally in your browser</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="control-box">
+            <div class="field">
+              <label>Quick Portal Presets</label>
+              <div class="preset-row" id="comp-presets">
+                <button class="chip" data-kb="20">20 KB (Sign)</button>
+                <button class="chip active" data-kb="50">50 KB (Photo)</button>
+                <button class="chip" data-kb="100">100 KB (Doc)</button>
+                <button class="chip" data-kb="200">200 KB (HD)</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Target Max Size (KB) <span id="comp-kb-lbl">50 KB</span></label>
+              <input type="number" id="comp-target-kb" min="5" max="5000" value="50" />
+            </div>
+
+            <div class="field">
+              <label>Max Width (px) — Optional <span id="comp-w-lbl">Auto</span></label>
+              <input type="number" id="comp-max-w" placeholder="Leave blank for Auto" min="100" max="4000" />
+            </div>
+
+            <div class="field">
+              <label>Output Format</label>
+              <select id="comp-format">
+                <option value="image/jpeg">JPEG (Best for exact KB)</option>
+                <option value="image/webp">WebP (Smallest modern web)</option>
+              </select>
+            </div>
+
+            <button class="btn-primary" id="comp-run-btn" disabled>Compress to Exact KB ⚡</button>
+          </div>
+
+          <div class="preview-box">
+            <div id="comp-empty" style="color:rgba(255,255,255,0.42); font-size:0.85rem;">
+              Select any photo to see live compressed preview &amp; exact size savings.
+            </div>
+            <img id="comp-preview-img" style="display:none;" alt="Compressed preview" />
+            <div class="stat-strip" id="comp-stats" style="display:none;">
+              <div class="stat-pill"><small>Original</small><strong id="st-orig">—</strong></div>
+              <div class="stat-pill good"><small>Compressed</small><strong id="st-new">—</strong></div>
+              <div class="stat-pill good"><small>Saved</small><strong id="st-saved">—</strong></div>
+            </div>
+            <button class="btn-primary" id="comp-dl-btn" style="display:none;">Download Compressed Image ↓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TOOL 2: IMAGE TO PDF MAKER ==================== -->
+      <div class="tool-panel" id="panel-pdf">
+        <div class="panel-head">
+          <div>
+            <h3>Zero-Watermark Multi-Image → PDF Builder</h3>
+            <p>Turn notes, documents, or photos into a clean PDF offline—no limits, no CamScanner logos.</p>
+          </div>
+          <span class="free-badge">No Watermark</span>
+        </div>
+
+        <div class="dropzone" id="pdf-drop">
+          <input type="file" id="pdf-input" accept="image/*" multiple />
+          <strong>Drop or Click to Add Images (Multiple Allowed)</strong>
+          <span>Reorder pages anytime • Pure offline PDF generator</span>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="field">
+            <label>Page Layout</label>
+            <select id="pdf-layout">
+              <option value="a4">A4 Portrait (Auto-Fit with Clean Margin)</option>
+              <option value="fit">Match Each Image Aspect Ratio</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>PDF Filename</label>
+            <input type="text" id="pdf-filename" value="Shikuzora-Document" />
+          </div>
+        </div>
+
+        <div class="pdf-list" id="pdf-list"></div>
+
+        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+          <button class="btn-primary" id="pdf-build-btn" style="flex:1;" disabled>Build &amp; Download PDF ↓</button>
+          <button class="btn-ghost" id="pdf-clear-btn">Clear All</button>
+        </div>
+      </div>
+
+      <!-- ==================== TOOL 3: PRO MOCKUP STUDIO ==================== -->
+      <div class="tool-panel" id="panel-mockup">
+        <div class="panel-head">
+          <div>
+            <h3>Pro Screenshot &amp; Code Frame Studio</h3>
+            <p>Turn plain screenshots into sleek social media visuals—usually $15/mo, free forever here.</p>
+          </div>
+          <span class="free-badge">4K Ready</span>
+        </div>
+
+        <div class="dropzone" id="mock-drop">
+          <input type="file" id="mock-input" accept="image/*" />
+          <strong>Drop or Click to Upload Any Screenshot</strong>
+          <span>Instant live canvas preview • Zero watermark PNG export</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="control-box">
+            <div class="field">
+              <label>Background Theme</label>
+              <div class="swatch-row" id="mock-swatches"></div>
+            </div>
+
+            <div class="field">
+              <label>Padding <span id="m-pad-val">64 px</span></label>
+              <input type="range" id="m-pad" min="16" max="140" value="64" />
+            </div>
+
+            <div class="field">
+              <label>Corner Radius <span id="m-rad-val">18 px</span></label>
+              <input type="range" id="m-rad" min="0" max="42" value="18" />
+            </div>
+
+            <div class="field">
+              <label>Shadow Glow <span id="m-shd-val">42 px</span></label>
+              <input type="range" id="m-shd" min="0" max="80" value="42" />
+            </div>
+
+            <div class="field">
+              <label>Frame Aspect Ratio</label>
+              <div class="preset-row" id="mock-ratios">
+                <button class="chip active" data-ratio="auto">Auto</button>
+                <button class="chip" data-ratio="16:9">16:9 YouTube</button>
+                <button class="chip" data-ratio="1:1">1:1 Square</button>
+                <button class="chip" data-ratio="9:16">9:16 Short</button>
+              </div>
+            </div>
+
+            <label class="consent-row" style="margin-bottom:0;" for="m-mac">
+              <input type="checkbox" id="m-mac" checked />
+              <span>Add sleek macOS window header bar</span>
+            </label>
+          </div>
+
+          <div class="preview-box">
+            <div id="mock-empty" style="color:rgba(255,255,255,0.42); font-size:0.85rem;">
+              Upload any screenshot to style it live and export in crisp HD PNG.
+            </div>
+            <canvas id="mock-canvas" style="display:none;"></canvas>
+            <button class="btn-primary" id="mock-dl-btn" style="display:none;">Download HD PNG ↓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TOOL 4: DEEP FOCUS TIMER + SOUND SYNTH ==================== -->
+      <div class="tool-panel" id="panel-focus">
+        <div class="panel-head">
+          <div>
+            <h3>Deep Focus Timer &amp; Offline Ambient Synth</h3>
+            <p>Stay locked in while studying or coding—synthesizes real soothing sound offline with zero MP3s.</p>
+          </div>
+          <span class="free-badge" id="focus-sessions-badge">Sessions: 0</span>
+        </div>
+
+        <div class="focus-wrap">
+          <div>
+            <div class="timer-ring-box">
+              <svg width="230" height="230" viewBox="0 0 230 230">
+                <circle cx="115" cy="115" r="100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+                <circle id="timer-arc" cx="115" cy="115" r="100" fill="none" stroke="#ff5500"
+                        stroke-width="10" stroke-linecap="round"
+                        stroke-dasharray="628.3" stroke-dashoffset="0"
+                        style="transition: stroke-dashoffset 0.5s linear; filter: drop-shadow(0 0 10px rgba(255,85,0,0.65));"/>
+              </svg>
+              <div class="timer-display">
+                <div class="timer-digits" id="timer-digits">25:00</div>
+                <div class="timer-mode-lbl" id="timer-mode-lbl">Deep Focus</div>
+              </div>
+            </div>
+
+            <div class="timer-btn-row">
+              <button class="btn-primary" id="timer-start-btn" style="width:auto; padding:12px 26px;">Start Focus ▶</button>
+              <button class="btn-ghost" id="timer-reset-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="field">
+              <label>Session Preset</label>
+              <div class="preset-row" id="timer-presets">
+                <button class="chip active" data-min="25" data-lbl="Deep Focus">25m Pomodoro</button>
+                <button class="chip" data-min="50" data-lbl="Exam Sprint">50m Sprint</button>
+                <button class="chip" data-min="5" data-lbl="Quick Break">5m Break</button>
+                <button class="chip" data-min="15" data-lbl="Power Rest">15m Rest</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Current Goal (Stays Private on Your Device)</label>
+              <input type="text" id="focus-goal" placeholder="e.g., Finish Chapter 4 notes / Code build..." />
+            </div>
+
+            <div class="field">
+              <label>Offline Soundscape (Zero Data Used)</label>
+              <div class="preset-row" id="sound-modes">
+                <button class="chip active" data-sound="off">🔇 Off</button>
+                <button class="chip" data-sound="brown">🌌 Deep Brown</button>
+                <button class="chip" data-sound="rain">🌧 Soft Rain</button>
+                <button class="chip" data-sound="zen">✨ Zen Hum</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Audio Volume <span id="vol-lbl">35%</span></label>
+              <input type="range" id="sound-vol" min="0" max="100" value="35" />
+            </div>
+          </div>
+        </div>
+      </div>
+<!-- Bug / Error Notice (English + Japanese) -->
+      <div style="padding:12px 16px; border-radius:14px; background:rgba(255,85,0,0.07); border:1px solid rgba(255,85,0,0.25); font-size:0.78rem; line-height:1.5; color:rgba(255,255,255,0.78);">
+        <strong style="color:#ff8844;">Found an error?</strong> Sorry for the trouble — tell us in the YouTube comments and we will fix it within a few days.<br>
+        <span style="color:rgba(255,255,255,0.58);">エラーや不具合を見つけた場合は申し訳ありません。YouTubeのコメントでお知らせいただければ、数日以内に修正します。</span>
+      </div>
+      <!-- Bottom Workspace Footer -->
+      <footer class="lab-footer">
+        <span>shikuzora.github.io • Bookmark (Ctrl + D) for instant free offline tools anytime</span>
+        <a class="channel-link" style="margin-top:0; color:#ff8844; font-weight:600;"
+           href="https://www.youtube.com/@Shikuzora?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
+          Love free ad-free tools? Subscribe to Shikuzora ↗
+        </a>
+      </footer>
+
+    </div>
+  </section>
+
+  <!-- Celebration Toast -->
+  <div id="toast">
+    <span id="toast-msg">Done! 100% offline &amp; free.</span>
+    <a id="toast-sub" href="https://www.youtube.com/@Shikuzora?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Subscribe ▶</a>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. INTERACTIVE COSMIC PARTICLE BACKGROUND (UNCHANGED)
+    // =========================================================
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    let w, h, stars = [], sparks = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.8 + 0.4,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        orange: Math.random() < 0.32,
+        a: Math.random() * 0.6 + 0.25
+      }));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnBurst(x, y, count = 42) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 1.5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 4.5 + 1.8,
+          hue: Math.random() * 28 + 14,
+          life: 1
+        });
+      }
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (Math.random() < 0.45) {
+        sparks.push({
+          x: e.clientX, y: e.clientY,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4,
+          size: Math.random() * 2.8 + 1,
+          hue: Math.random() * 25 + 16,
+          life: 0.9
+        });
+      }
+    });
+
+    function loop() {
+      ctx.fillStyle = 'rgba(7, 7, 11, 0.22)';
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.x += s.vx; s.y += s.vy;
+        if (s.x < 0) s.x = w; if (s.x > w) s.x = 0;
+        if (s.y < 0) s.y = h; if (s.y > h) s.y = 0;
+
+        ctx.fillStyle = s.orange
+          ? `rgba(255, 100, 20, ${s.a})`
+          : `rgba(235, 240, 255, ${s.a * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < stars.length; j++) {
+          const s2 = stars[j];
+          const dx = s.x - s2.x, dy = s.y - s2.y;
+          const dist = dx * dx + dy * dy;
+          if (dist < 11000) {
+            ctx.strokeStyle = `rgba(255, 95, 20, ${(1 - dist / 11000) * 0.12})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s2.x, s2.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vx *= 0.97; p.vy *= 0.97;
+        p.life -= 0.018;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `hsla(${p.hue}, 100%, 56%, ${p.life})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    // =========================================================
+    // 2. STAGE CONTROLLER (UNCHANGED FLOW)
+    // =========================================================
+    const stageIdle  = document.getElementById('stage-idle');
+    let   stageLogo  = document.getElementById('stage-logo');
+    const stageTerms = document.getElementById('stage-terms');
+    const stageDev   = document.getElementById('stage-dev');
+    const stageLab   = document.getElementById('stage-lab');
+    const replayBtn  = document.getElementById('replay-btn');
+    const agreeCheck = document.getElementById('agree-check');
+    const acceptBtn  = document.getElementById('accept-btn');
+    const goDevBtn   = document.getElementById('go-dev-btn');
+
+    let logoTimer = null;
+
+    function showStage(target) {
+      [stageIdle, stageLogo, stageTerms, stageDev, stageLab].forEach(s => s.classList.remove('active'));
+      target.classList.add('active');
+    }
+
+    function startShow(e) {
+      const x = e?.clientX || w / 2;
+      const y = e?.clientY || h / 2;
+      spawnBurst(x, y, 55);
+
+      const clone = stageLogo.cloneNode(true);
+      clone.classList.remove('active');
+      stageLogo.parentNode.replaceChild(clone, stageLogo);
+      stageLogo = clone;
+
+      [stageIdle, stageTerms, stageDev, stageLab].forEach(s => s.classList.remove('active'));
+      requestAnimationFrame(() => stageLogo.classList.add('active'));
+
+      agreeCheck.checked = false;
+      acceptBtn.disabled = true;
+      replayBtn.classList.remove('visible');
+
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => {
+        stageLogo.classList.remove('active');
+        spawnBurst(w / 2, h / 2, 35);
+        stageTerms.classList.add('active');
+        replayBtn.classList.add('visible');
+      }, 20000); // Exact 20 seconds
+    }
+
+    stageIdle.addEventListener('click', startShow);
+
+    agreeCheck.addEventListener('change', () => {
+      acceptBtn.disabled = !agreeCheck.checked;
+    });
+
+    acceptBtn.addEventListener('click', e => {
+      if (!agreeCheck.checked) return;
+      spawnBurst(e.clientX, e.clientY, 45);
+      showStage(stageDev);
+    });
+
+    goDevBtn.addEventListener('click', e => {
+      spawnBurst(e.clientX, e.clientY, 45);
+      showStage(stageLab);
+    });
+
+    document.getElementById('view-policy-btn').addEventListener('click', () => {
+      agreeCheck.checked = true;
+      acceptBtn.disabled = false;
+      showStage(stageTerms);
+    });
+
+    replayBtn.addEventListener('click', () => {
+      clearTimeout(logoTimer);
+      stopAmbientAudio();
+      agreeCheck.checked = false;
+      acceptBtn.disabled = true;
+      showStage(stageIdle);
+      replayBtn.classList.remove('visible');
+    });
+
+    // Helper: Toast Notification + Spark Celebration
+    let toastTimer = null;
+    function celebrate(msg) {
+      spawnBurst(w / 2, h / 2, 50);
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4800);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+    }
+
+    // Tab Switcher
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tool).classList.add('active');
+      });
+    });
+
+    // =========================================================
+    // 3. TOOL 1: EXACT-KB IMAGE COMPRESSOR
+    // =========================================================
+    const compInput = document.getElementById('comp-input');
+    const compTargetKb = document.getElementById('comp-target-kb');
+    const compKbLbl = document.getElementById('comp-kb-lbl');
+    const compMaxW = document.getElementById('comp-max-w');
+    const compWLbl = document.getElementById('comp-w-lbl');
+    const compFormat = document.getElementById('comp-format');
+    const compRunBtn = document.getElementById('comp-run-btn');
+    const compDlBtn = document.getElementById('comp-dl-btn');
+    const compPreviewImg = document.getElementById('comp-preview-img');
+    const compEmpty = document.getElementById('comp-empty');
+    const compStats = document.getElementById('comp-stats');
+
+    let compSourceImg = null;
+    let compSourceFile = null;
+    let compResultBlob = null;
+
+    document.querySelectorAll('#comp-presets .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#comp-presets .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        compTargetKb.value = chip.dataset.kb;
+        compKbLbl.textContent = chip.dataset.kb + ' KB';
+        if (compSourceImg) runExactCompression();
+      });
+    });
+
+    compTargetKb.addEventListener('input', () => {
+      compKbLbl.textContent = (compTargetKb.value || 50) + ' KB';
+    });
+    compMaxW.addEventListener('input', () => {
+      compWLbl.textContent = compMaxW.value ? compMaxW.value + ' px' : 'Auto';
+    });
+
+    compInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compSourceFile = file;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        compSourceImg = img;
+        compRunBtn.disabled = false;
+        runExactCompression();
+      };
+      img.src = url;
+    });
+
+    function renderCanvas(img, scale, maxW, mime, quality) {
+      let targetW = Math.max(40, Math.round(img.naturalWidth * scale));
+      let targetH = Math.max(40, Math.round(img.naturalHeight * scale));
+      if (maxW && targetW > maxW) {
+        const ratio = maxW / targetW;
+        targetW = maxW;
+        targetH = Math.max(40, Math.round(targetH * ratio));
+      }
+      const c = document.createElement('canvas');
+      c.width = targetW;
+      c.height = targetH;
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, targetW, targetH);
+      g.drawImage(img, 0, 0, targetW, targetH);
+      const dataUrl = c.toDataURL(mime, quality);
+      const blob = dataUrlToBlob(dataUrl);
+      return { dataUrl, blob };
+    }
+
+    function runExactCompression() {
+      if (!compSourceImg) return;
+      const targetBytes = Math.max(5, Number(compTargetKb.value) || 50) * 1024;
+      const maxW = Number(compMaxW.value) || 0;
+      const mime = compFormat.value;
+
+      let scale = 1.0;
+      let best = null;
+
+      // Try up to 8 scale reductions if high-res photo won't fit at full dimensions
+      for (let pass = 0; pass < 8; pass++) {
+        const lowCheck = renderCanvas(compSourceImg, scale, maxW, mime, 0.08);
+        if (lowCheck.blob.size <= targetBytes) {
+          let lo = 0.08, hi = 0.98;
+          best = lowCheck;
+          for (let step = 0; step < 9; step++) {
+            const mid = (lo + hi) / 2;
+            const attempt = renderCanvas(compSourceImg, scale, maxW, mime, mid);
+            if (attempt.blob.size <= targetBytes) {
+              best = attempt;
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          break;
+        }
+        best = lowCheck;
+        scale *= 0.72;
+      }
+
+      compResultBlob = best.blob;
+      compEmpty.style.display = 'none';
+      compPreviewImg.src = best.dataUrl;
+      compPreviewImg.style.display = 'block';
+      compStats.style.display = 'grid';
+      compDlBtn.style.display = 'inline-flex';
+
+      const origSize = compSourceFile.size;
+      const newSize = best.blob.size;
+      const pct = origSize > 0 ? Math.max(0, Math.round((1 - newSize / origSize) * 100)) : 0;
+
+      document.getElementById('st-orig').textContent = formatBytes(origSize);
+      document.getElementById('st-new').textContent = formatBytes(newSize);
+      document.getElementById('st-saved').textContent = pct + '%';
+    }
+
+    compRunBtn.addEventListener('click', () => {
+      runExactCompression();
+      celebrate('Compressed to ' + formatBytes(compResultBlob.size) + ' offline!');
+    });
+
+    compDlBtn.addEventListener('click', () => {
+      if (!compResultBlob) return;
+      const ext = compFormat.value === 'image/webp' ? 'webp' : 'jpg';
+      const base = (compSourceFile?.name || 'image').replace(/\.[^.]+$/, '');
+      triggerDownload(compResultBlob, `${base}-shikuzora.${ext}`);
+      celebrate('Downloaded! Enjoying free tools? Support @Shikuzora');
+    });
+
+    // =========================================================
+    // 4. TOOL 2: PURE OFFLINE MULTI-IMAGE → PDF GENERATOR
+    // =========================================================
+    const pdfInput = document.getElementById('pdf-input');
+    const pdfList = document.getElementById('pdf-list');
+    const pdfBuildBtn = document.getElementById('pdf-build-btn');
+    const pdfClearBtn = document.getElementById('pdf-clear-btn');
+    let pdfItems = [];
+
+    pdfInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          pdfItems.push({ name: file.name, src: ev.target.result });
+          renderPdfList();
+        };
+        reader.readAsDataURL(file);
+      });
+      pdfInput.value = '';
+    });
+
+    function renderPdfList() {
+      pdfList.innerHTML = '';
+      pdfBuildBtn.disabled = pdfItems.length === 0;
+      pdfItems.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'pdf-item';
+        div.innerHTML = `
+          <img src="${item.src}" alt="Page ${idx + 1}" />
+          <div class="pdf-item-meta">
+            <span>Page ${idx + 1}</span>
+            <div class="mini-btns">
+              <button class="mini-btn" data-act="up" data-idx="${idx}" title="Move left">‹</button>
+              <button class="mini-btn" data-act="down" data-idx="${idx}" title="Move right">›</button>
+              <button class="mini-btn" data-act="del" data-idx="${idx}" title="Remove">×</button>
+            </div>
+          </div>
+        `;
+        pdfList.appendChild(div);
+      });
+    }
+
+    pdfList.addEventListener('click', e => {
+      const btn = e.target.closest('.mini-btn');
+      if (!btn) return;
+      const i = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (act === 'del') pdfItems.splice(i, 1);
+      if (act === 'up' && i > 0) [pdfItems[i - 1], pdfItems[i]] = [pdfItems[i], pdfItems[i - 1]];
+      if (act === 'down' && i < pdfItems.length - 1) [pdfItems[i + 1], pdfItems[i]] = [pdfItems[i], pdfItems[i + 1]];
+      renderPdfList();
+    });
+
+    pdfClearBtn.addEventListener('click', () => {
+      pdfItems = [];
+      renderPdfList();
+    });
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    // Spec-compliant binary PDF 1.4 builder using raw DCTDecode JPEG streams
+    async function buildPurePdf(items, layout) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      let byteOffset = 0;
+
+      function pushStr(str) {
+        const bytes = enc.encode(str);
+        chunks.push(bytes);
+        byteOffset += bytes.length;
+      }
+      function pushBytes(u8) {
+        chunks.push(u8);
+        byteOffset += u8.length;
+      }
+
+      // Prepare each image as clean RGB JPEG bytes
+      const prepared = [];
+      for (const item of items) {
+        const img = await loadImageElement(item.src);
+        let wImg = img.naturalWidth;
+        let hImg = img.naturalHeight;
+        const maxSide = 1800;
+        if (wImg > maxSide || hImg > maxSide) {
+          const r = Math.min(maxSide / wImg, maxSide / hImg);
+          wImg = Math.round(wImg * r);
+          hImg = Math.round(hImg * r);
+        }
+        const c = document.createElement('canvas');
+        c.width = wImg;
+        c.height = hImg;
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, wImg, hImg);
+        g.drawImage(img, 0, 0, wImg, hImg);
+
+        const dataUrl = c.toDataURL('image/jpeg', 0.90);
+        const bin = atob(dataUrl.split(',')[1]);
+        const jpegBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+        prepared.push({ wImg, hImg, jpegBytes });
+      }
+
+      const n = prepared.length;
+      const totalObjs = 2 + n * 3;
+      const offsets = new Array(totalObjs + 1).fill(0);
+
+      pushStr('%PDF-1.4\n');
+
+      // Obj 1: Catalog
+      offsets[1] = byteOffset;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      // Obj 2: Pages
+      const kidsRefs = [];
+      for (let i = 0; i < n; i++) kidsRefs.push(`${5 + i * 3} 0 R`);
+      offsets[2] = byteOffset;
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs.join(' ')} ] /Count ${n} >>\nendobj\n`);
+
+      // Pages & Image Objects
+      for (let i = 0; i < n; i++) {
+        const { wImg, hImg, jpegBytes } = prepared[i];
+        const imgId = 3 + i * 3;
+        const contentId = 4 + i * 3;
+        const pageId = 5 + i * 3;
+
+        let pageW, pageH, drawW, drawH, offX, offY;
+        if (layout === 'a4') {
+          pageW = 595; pageH = 842;
+          const margin = 24;
+          const maxW = pageW - margin * 2;
+          const maxH = pageH - margin * 2;
+          const scale = Math.min(maxW / wImg, maxH / hImg);
+          drawW = +(wImg * scale).toFixed(2);
+          drawH = +(hImg * scale).toFixed(2);
+          offX = +((pageW - drawW) / 2).toFixed(2);
+          offY = +((pageH - drawH) / 2).toFixed(2);
+        } else {
+          pageW = 595;
+          pageH = +((hImg / wImg) * pageW).toFixed(2);
+          drawW = pageW;
+          drawH = pageH;
+          offX = 0;
+          offY = 0;
+        }
+
+        // Image XObject
+        offsets[imgId] = byteOffset;
+        pushStr(
+          `${imgId} 0 obj\n` +
+          `<< /Type /XObject /Subtype /Image /Width ${wImg} /Height ${hImg} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\n` +
+          `stream\n`
+        );
+        pushBytes(jpegBytes);
+        pushStr('\nendstream\nendobj\n');
+
+        // Content Stream
+        const streamCmd = `q ${drawW} 0 0 ${drawH} ${offX} ${offY} cm /Im0 Do Q\n`;
+        offsets[contentId] = byteOffset;
+        pushStr(`${contentId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+
+        // Page Object
+        offsets[pageId] = byteOffset;
+        pushStr(
+          `${pageId} 0 obj\n` +
+          `<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 ${pageW} ${pageH} ] ` +
+          `/Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\n` +
+          `endobj\n`
+        );
+      }
+
+      // Cross-reference table (exact 20-byte entries)
+      const xrefOffset = byteOffset;
+      pushStr(`xref\n0 ${totalObjs + 1}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let id = 1; id <= totalObjs; id++) {
+        pushStr(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+      }
+
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      // Merge all Uint8Arrays into one Blob
+      const merged = new Uint8Array(byteOffset);
+      let pos = 0;
+      for (const ch of chunks) { merged.set(ch, pos); pos += ch.length; }
+      return new Blob([merged], { type: 'application/pdf' });
+    }
+
+    pdfBuildBtn.addEventListener('click', async () => {
+      if (pdfItems.length === 0) return;
+      pdfBuildBtn.disabled = true;
+      pdfBuildBtn.textContent = 'Building PDF Offline...';
+      try {
+        const layout = document.getElementById('pdf-layout').value;
+        const rawName = (document.getElementById('pdf-filename').value || 'Shikuzora-Document').replace(/\.pdf$/i, '');
+        const blob = await buildPurePdf(pdfItems, layout);
+        triggerDownload(blob, `${rawName}.pdf`);
+        celebrate(`Created ${pdfItems.length}-page PDF with zero watermarks!`);
+      } finally {
+        pdfBuildBtn.disabled = false;
+        pdfBuildBtn.textContent = 'Build & Download PDF ↓';
+      }
+    });
+
+    // =========================================================
+    // 5. TOOL 3: PRO MOCKUP FRAME STUDIO
+    // =========================================================
+    const mockThemes = [
+      { name: 'Shikuzora Ember', stops: ['#0b0b12', '#2b1006', '#ff5500'] },
+      { name: 'Cyber Violet',    stops: ['#0f0c29', '#302b63', '#8b5cf6'] },
+      { name: 'Ocean Glass',     stops: ['#041c32', '#064663', '#00d2ff'] },
+      { name: 'Sunset Flame',    stops: ['#1a0933', '#b91c1c', '#f97316'] },
+      { name: 'Emerald Dark',    stops: ['#061a14', '#065f46', '#10b981'] },
+      { name: 'Carbon Minimal',  stops: ['#0b0b10', '#181822', '#262636'] }
+    ];
+
+    const mockSwatches = document.getElementById('mock-swatches');
+    const mockCanvas = document.getElementById('mock-canvas');
+    const mockEmpty = document.getElementById('mock-empty');
+    const mockDlBtn = document.getElementById('mock-dl-btn');
+    let mockImg = null;
+    let mockThemeIdx = 0;
+    let mockRatio = 'auto';
+
+    mockThemes.forEach((th, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch' + (idx === 0 ? ' active' : '');
+      btn.style.background = `linear-gradient(135deg, ${th.stops.join(', ')})`;
+      btn.title = th.name;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mock-swatches .swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        mockThemeIdx = idx;
+        renderMockup();
+      });
+      mockSwatches.appendChild(btn);
+    });
+
+    document.querySelectorAll('#mock-ratios .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#mock-ratios .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        mockRatio = chip.dataset.ratio;
+        renderMockup();
+      });
+    });
+
+    const mPad = document.getElementById('m-pad');
+    const mRad = document.getElementById('m-rad');
+    const mShd = document.getElementById('m-shd');
+    const mMac = document.getElementById('m-mac');
+
+    [mPad, mRad, mShd, mMac].forEach(el => {
+      el.addEventListener('input', () => {
+        document.getElementById('m-pad-val').textContent = mPad.value + ' px';
+        document.getElementById('m-rad-val').textContent = mRad.value + ' px';
+        document.getElementById('m-shd-val').textContent = mShd.value + ' px';
+        renderMockup();
+      });
+    });
+
+    document.getElementById('mock-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        mockImg = img;
+        mockEmpty.style.display = 'none';
+        mockCanvas.style.display = 'block';
+        mockDlBtn.style.display = 'inline-flex';
+        renderMockup();
+      };
+      img.src = url;
+    });
+
+    function roundRectPath(g, x, y, width, height, r) {
+      const rad = Math.min(r, width / 2, height / 2);
+      g.beginPath();
+      g.moveTo(x + rad, y);
+      g.arcTo(x + width, y, x + width, y + height, rad);
+      g.arcTo(x + width, y + height, x, y + height, rad);
+      g.arcTo(x, y + height, x, y, rad);
+      g.arcTo(x, y, x + width, y, rad);
+      g.closePath();
+    }
+
+    function renderMockup() {
+      if (!mockImg) return;
+      const pad = Number(mPad.value);
+      const rad = Number(mRad.value);
+      const shd = Number(mShd.value);
+      const showMac = mMac.checked;
+      const headerH = showMac ? 38 : 0;
+
+      // Keep crisp high-res cap around 1400px for smooth export
+      let imgW = mockImg.naturalWidth;
+      let imgH = mockImg.naturalHeight;
+      if (imgW > 1400) {
+        const s = 1400 / imgW;
+        imgW = Math.round(imgW * s);
+        imgH = Math.round(imgH * s);
+      }
+
+      let frameW = imgW;
+      let frameH = imgH + headerH;
+      let cw = frameW + pad * 2;
+      let ch = frameH + pad * 2;
+
+      if (mockRatio !== 'auto') {
+        const [rw, rh] = mockRatio.split(':').map(Number);
+        const targetAspect = rw / rh;
+        if (cw / ch < targetAspect) cw = Math.round(ch * targetAspect);
+        else ch = Math.round(cw / targetAspect);
+      }
+
+      mockCanvas.width = cw;
+      mockCanvas.height = ch;
+      const g = mockCanvas.getContext('2d');
+
+      // Gradient Background
+      const th = mockThemes[mockThemeIdx];
+      const grad = g.createLinearGradient(0, 0, cw, ch);
+      grad.addColorStop(0, th.stops[0]);
+      grad.addColorStop(0.55, th.stops[1]);
+      grad.addColorStop(1, th.stops[2]);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, cw, ch);
+
+      const fx = Math.round((cw - frameW) / 2);
+      const fy = Math.round((ch - frameH) / 2);
+
+      // Soft Shadow behind window frame
+      g.save();
+      g.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      g.shadowBlur = shd * 1.4;
+      g.shadowOffsetY = Math.round(shd * 0.45);
+      roundRectPath(g, fx, fy, frameW, frameH, rad);
+      g.fillStyle = '#14141d';
+      g.fill();
+      g.restore();
+
+      // Clipped Window Interior
+      g.save();
+      roundRectPath(g, fx, fy, frameW, frameH, rad);
+      g.clip();
+
+      if (showMac) {
+        g.fillStyle = '#1b1b26';
+        g.fillRect(fx, fy, frameW, headerH);
+        const dots = ['#ff5f56', '#ffbd2e', '#27c93f'];
+        dots.forEach((col, i) => {
+          g.fillStyle = col;
+          g.beginPath();
+          g.arc(fx + 20 + i * 20, fy + headerH / 2, 6, 0, Math.PI * 2);
+          g.fill();
+        });
+      }
+
+      g.drawImage(mockImg, fx, fy + headerH, imgW, imgH);
+      g.restore();
+
+      // Crisp 1px glass border
+      g.save();
+      roundRectPath(g, fx, fy, frameW, frameH, rad);
+      g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      g.lineWidth = 1.5;
+      g.stroke();
+      g.restore();
+    }
+
+    mockDlBtn.addEventListener('click', () => {
+      if (!mockImg) return;
+      const blob = dataUrlToBlob(mockCanvas.toDataURL('image/png'));
+      triggerDownload(blob, 'shikuzora-mockup.png');
+      celebrate('HD Mockup downloaded! Subscribe to @Shikuzora for more.');
+    });
+
+    // =========================================================
+    // 6. TOOL 4: DEEP FOCUS TIMER + OFFLINE WEB AUDIO SYNTH
+    // =========================================================
+    const timerDigits = document.getElementById('timer-digits');
+    const timerModeLbl = document.getElementById('timer-mode-lbl');
+    const timerArc = document.getElementById('timer-arc');
+    const timerStartBtn = document.getElementById('timer-start-btn');
+    const timerResetBtn = document.getElementById('timer-reset-btn');
+    const sessionsBadge = document.getElementById('focus-sessions-badge');
+
+    const CIRC = 2 * Math.PI * 100;
+    let totalSec = 25 * 60;
+    let leftSec = totalSec;
+    let timerInterval = null;
+    let completedSessions = 0;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(leftSec / 60)).padStart(2, '0');
+      const s = String(leftSec % 60).padStart(2, '0');
+      timerDigits.textContent = `${m}:${s}`;
+      const progress = totalSec > 0 ? (totalSec - leftSec) / totalSec : 0;
+      timerArc.style.strokeDashoffset = (CIRC * progress).toFixed(2);
+    }
+
+    document.querySelectorAll('#timer-presets .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = 'Start Focus ▶';
+        document.querySelectorAll('#timer-presets .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        totalSec = Number(chip.dataset.min) * 60;
+        leftSec = totalSec;
+        timerModeLbl.textContent = chip.dataset.lbl;
+        updateTimerUI();
+      });
+    });
+
+    timerStartBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = 'Resume ▶';
+      } else {
+        if (leftSec <= 0) leftSec = totalSec;
+        timerStartBtn.textContent = 'Pause ⏸';
+        timerInterval = setInterval(() => {
+          leftSec--;
+          updateTimerUI();
+          if (leftSec <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerStartBtn.textContent = 'Start Focus ▶';
+            completedSessions++;
+            sessionsBadge.textContent = 'Sessions: ' + completedSessions;
+            playChime();
+            celebrate('Focus session complete! Great work.');
+          }
+        }, 1000);
+      }
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      leftSec = totalSec;
+      timerStartBtn.textContent = 'Start Focus ▶';
+      updateTimerUI();
+    });
+
+    // Procedural Offline Ambient Sound Engine (Zero external MP3s)
+    let audioCtx = null;
+    let masterGain = null;
+    let activeNodes = [];
+    let currentSoundMode = 'off';
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = (Number(document.getElementById('sound-vol').value) / 100) * 0.45;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function stopAmbientAudio() {
+      activeNodes.forEach(n => {
+        try { if (n.stop) n.stop(); } catch (_) {}
+        try { n.disconnect(); } catch (_) {}
+      });
+      activeNodes = [];
+    }
+
+    function startAmbientAudio(mode) {
+      stopAmbientAudio();
+      currentSoundMode = mode;
+      if (mode === 'off') return;
+      ensureAudio();
+
+      if (mode === 'brown' || mode === 'rain') {
+        const bufSize = audioCtx.sampleRate * 3;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (mode === 'brown') {
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          } else {
+            data[i] = white * 0.45;
+          }
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = mode === 'brown' ? 'lowpass' : 'bandpass';
+        filter.frequency.value = mode === 'brown' ? 320 : 1050;
+        filter.Q.value = mode === 'brown' ? 0.7 : 0.45;
+
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        activeNodes.push(src, filter);
+      } else if (mode === 'zen') {
+        [144, 216, 432].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          g.gain.value = i === 0 ? 0.25 : (i === 1 ? 0.14 : 0.06);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start();
+          activeNodes.push(osc, g);
+        });
+      }
+    }
+
+    function playChime() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.001, now + idx * 0.18);
+        g.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.18 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 1.1);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.18);
+        osc.stop(now + idx * 0.18 + 1.15);
+      });
+    }
+
+    document.querySelectorAll('#sound-modes .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#sound-modes .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        startAmbientAudio(chip.dataset.sound);
+      });
+    });
+
+    document.getElementById('sound-vol').addEventListener('input', e => {
+      const v = Number(e.target.value);
+      document.getElementById('vol-lbl').textContent = v + '%';
+      if (masterGain) masterGain.gain.value = (v / 100) * 0.45;
+    });
+
+    updateTimerUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+SHIKUZORA (シクゾラ) — PRIVACY POLICY, TERMS & LEGAL DISCLAIMER
+Official Channel: https://www.youtube.com/@Shikuzora
+Official Website: https://shikuzora.github.io/
+Official Email: shikuzora.official@gmail.com
+
+1. ZERO DATA COLLECTION & LOCAL BROWSER PROCESSING
+All tools and animations created by Shikuzora run locally in your web browser. Shikuzora does not collect, track, store, upload, or sell any personal data, user files, or cookies. Static webpage hosting is provided by GitHub Pages under GitHub's standard privacy policy.
+
+2. LOGO & VISUALS DISCLAIMER
+The Shikuzora logo, color theme, and animations are original minimalist visuals that may change or be updated over time. We do not claim exclusive rights over generic geometric shapes, and any similarity to other brands or logos is purely coincidental.
+
+3. FREE "AS-IS" USE & NO LIABILITY
+All code and browser tools are provided 100% free for educational and personal use "as-is" without warranty. Use at your own discretion; Shikuzora is not liable for device issues, errors, or misuse. This site and its tools may occasionally have errors or bugs—if you notice any issue, please let us know in the YouTube comments and we will update the code as soon as possible.
+
+4. YOUTUBE TERMS & PLATFORM INDEPENDENCE
+This project follows YouTube's Terms of Service and Community Guidelines and is independently created by Shikuzora. It is not affiliated with, sponsored by, or endorsed by YouTube, Google, or GitHub.
+
+5. ANTI-SCAM NOTICE
+Shikuzora has NO official WhatsApp or Telegram groups and will NEVER ask for bank details, card numbers, UPI PIN, OTPs, passwords, or personal IDs.
