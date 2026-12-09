@@ -1319,7 +1319,7 @@
 
   <script>
     // =========================================================
-    // 1. INTERACTIVE COSMIC PARTICLE BACKGROUND (UNCHANGED)
+    // 1. INTERACTIVE COSMIC PARTICLE BACKGROUND
     // =========================================================
     const canvas = document.getElementById('bg');
     const ctx = canvas.getContext('2d');
@@ -1417,7 +1417,7 @@
     loop();
 
     // =========================================================
-    // 2. STAGE CONTROLLER (UNCHANGED FLOW)
+    // 2. STAGE CONTROLLER
     // =========================================================
     const stageIdle  = document.getElementById('stage-idle');
     let   stageLogo  = document.getElementById('stage-logo');
@@ -1459,7 +1459,7 @@
         spawnBurst(w / 2, h / 2, 35);
         stageTerms.classList.add('active');
         replayBtn.classList.add('visible');
-      }, 20000); // Exact 20 seconds
+      }, 20000);
     }
 
     stageIdle.addEventListener('click', startShow);
@@ -1487,23 +1487,29 @@
 
     replayBtn.addEventListener('click', () => {
       clearTimeout(logoTimer);
+      stopTimer(false);
       stopAmbientAudio();
+      document.querySelectorAll('#sound-modes .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.sound === 'off');
+      });
       agreeCheck.checked = false;
       acceptBtn.disabled = true;
       showStage(stageIdle);
       replayBtn.classList.remove('visible');
     });
 
-    // Helper: Toast Notification + Spark Celebration
+    // Helper: Toast Notifications
     let toastTimer = null;
-    function celebrate(msg) {
-      spawnBurst(w / 2, h / 2, 50);
+    function showToast(msg, withBurst = false) {
+      if (withBurst) spawnBurst(w / 2, h / 2, 50);
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 4800);
     }
+    function celebrate(msg) { showToast(msg, true); }
+    function showError(msg) { showToast(msg, false); }
 
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + ' B';
@@ -1513,8 +1519,9 @@
 
     function dataUrlToBlob(dataUrl) {
       const parts = dataUrl.split(',');
-      const mime = parts[0].match(/:(.*?);/)[1];
-      const bin = atob(parts[1]);
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const bin = atob(parts[1] || '');
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       return new Blob([arr], { type: mime });
@@ -1528,7 +1535,33 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function setupDropzone(dropId, onFiles) {
+      const zone = document.getElementById(dropId);
+      if (!zone) return;
+      ['dragenter', 'dragover'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'dragend'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+          e.preventDefault();
+          zone.classList.remove('dragover');
+        });
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        zone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          onFiles(e.dataTransfer.files);
+        }
+      });
     }
 
     // Tab Switcher
@@ -1571,35 +1604,61 @@
     });
 
     compTargetKb.addEventListener('input', () => {
-      compKbLbl.textContent = (compTargetKb.value || 50) + ' KB';
+      const val = compTargetKb.value || '50';
+      compKbLbl.textContent = val + ' KB';
+      document.querySelectorAll('#comp-presets .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.kb === String(val));
+      });
     });
     compMaxW.addEventListener('input', () => {
       compWLbl.textContent = compMaxW.value ? compMaxW.value + ' px' : 'Auto';
     });
+    compMaxW.addEventListener('change', () => {
+      if (compSourceImg) runExactCompression();
+    });
+    compFormat.addEventListener('change', () => {
+      if (compSourceImg) runExactCompression();
+    });
 
-    compInput.addEventListener('change', e => {
-      const file = e.target.files[0];
+    function handleCompFiles(fileList) {
+      const file = fileList && fileList[0];
       if (!file) return;
-      compSourceFile = file;
+      if (file.type && !file.type.startsWith('image/')) {
+        showError('Please choose a valid image file (JPG, PNG, or WebP).');
+        return;
+      }
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
         URL.revokeObjectURL(url);
+        compSourceFile = file;
         compSourceImg = img;
         compRunBtn.disabled = false;
         runExactCompression();
       };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showError('Could not load this image format. Please use JPG, PNG, or WebP.');
+      };
       img.src = url;
+    }
+
+    compInput.addEventListener('change', e => {
+      handleCompFiles(e.target.files);
+      compInput.value = '';
     });
+    setupDropzone('comp-drop', handleCompFiles);
 
     function renderCanvas(img, scale, maxW, mime, quality) {
-      let targetW = Math.max(40, Math.round(img.naturalWidth * scale));
-      let targetH = Math.max(40, Math.round(img.naturalHeight * scale));
-      if (maxW && targetW > maxW) {
-        const ratio = maxW / targetW;
-        targetW = maxW;
-        targetH = Math.max(40, Math.round(targetH * ratio));
+      let baseW = img.naturalWidth;
+      let baseH = img.naturalHeight;
+      if (maxW && maxW >= 40 && baseW > maxW) {
+        const ratio = maxW / baseW;
+        baseW = maxW;
+        baseH = Math.max(40, Math.round(baseH * ratio));
       }
+      const targetW = Math.max(40, Math.round(baseW * scale));
+      const targetH = Math.max(40, Math.round(baseH * scale));
       const c = document.createElement('canvas');
       c.width = targetW;
       c.height = targetH;
@@ -1607,22 +1666,27 @@
       g.fillStyle = '#ffffff';
       g.fillRect(0, 0, targetW, targetH);
       g.drawImage(img, 0, 0, targetW, targetH);
-      const dataUrl = c.toDataURL(mime, quality);
+
+      let dataUrl = c.toDataURL(mime, quality);
+      // Fallback safely to JPEG if browser lacks WebP canvas encoding
+      if (mime === 'image/webp' && !dataUrl.startsWith('data:image/webp')) {
+        dataUrl = c.toDataURL('image/jpeg', quality);
+      }
       const blob = dataUrlToBlob(dataUrl);
-      return { dataUrl, blob };
+      return { dataUrl, blob, targetW, targetH };
     }
 
     function runExactCompression() {
       if (!compSourceImg) return;
-      const targetBytes = Math.max(5, Number(compTargetKb.value) || 50) * 1024;
-      const maxW = Number(compMaxW.value) || 0;
+      const kb = Math.max(5, Math.min(5000, Number(compTargetKb.value) || 50));
+      const targetBytes = kb * 1024;
+      const maxW = Math.max(0, Number(compMaxW.value) || 0);
       const mime = compFormat.value;
 
       let scale = 1.0;
       let best = null;
 
-      // Try up to 8 scale reductions if high-res photo won't fit at full dimensions
-      for (let pass = 0; pass < 8; pass++) {
+      for (let pass = 0; pass < 12; pass++) {
         const lowCheck = renderCanvas(compSourceImg, scale, maxW, mime, 0.08);
         if (lowCheck.blob.size <= targetBytes) {
           let lo = 0.08, hi = 0.98;
@@ -1640,7 +1704,8 @@
           break;
         }
         best = lowCheck;
-        scale *= 0.72;
+        if (lowCheck.targetW <= 45 && lowCheck.targetH <= 45) break;
+        scale *= 0.75;
       }
 
       compResultBlob = best.blob;
@@ -1661,19 +1726,21 @@
 
     compRunBtn.addEventListener('click', () => {
       runExactCompression();
-      celebrate('Compressed to ' + formatBytes(compResultBlob.size) + ' offline!');
+      if (compResultBlob) {
+        celebrate('Compressed to ' + formatBytes(compResultBlob.size) + ' offline!');
+      }
     });
 
     compDlBtn.addEventListener('click', () => {
       if (!compResultBlob) return;
-      const ext = compFormat.value === 'image/webp' ? 'webp' : 'jpg';
-      const base = (compSourceFile?.name || 'image').replace(/\.[^.]+$/, '');
+      const ext = compResultBlob.type === 'image/webp' ? 'webp' : 'jpg';
+      const base = (compSourceFile?.name || 'image').replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*]+/g, '-');
       triggerDownload(compResultBlob, `${base}-shikuzora.${ext}`);
       celebrate('Downloaded! Enjoying free tools? Support @Shikuzora');
     });
 
     // =========================================================
-    // 4. TOOL 2: PURE OFFLINE MULTI-IMAGE → PDF GENERATOR
+    // 4. TOOL 2: PURE OFFLINE MULTI-IMAGE -> PDF GENERATOR
     // =========================================================
     const pdfInput = document.getElementById('pdf-input');
     const pdfList = document.getElementById('pdf-list');
@@ -1681,18 +1748,28 @@
     const pdfClearBtn = document.getElementById('pdf-clear-btn');
     let pdfItems = [];
 
-    pdfInput.addEventListener('change', e => {
-      const files = Array.from(e.target.files || []);
+    function handlePdfFiles(fileList) {
+      const files = Array.from(fileList || []);
+      let skipped = 0;
       files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          pdfItems.push({ name: file.name, src: ev.target.result });
-          renderPdfList();
-        };
-        reader.readAsDataURL(file);
+        if (file.type && !file.type.startsWith('image/')) {
+          skipped++;
+          return;
+        }
+        // Object URLs preserve exact selection order and save mobile RAM
+        pdfItems.push({ name: file.name, src: URL.createObjectURL(file) });
       });
+      if (skipped > 0) {
+        showError('Skipped non-image file(s). Only JPG, PNG, and WebP are supported.');
+      }
+      renderPdfList();
+    }
+
+    pdfInput.addEventListener('change', e => {
+      handlePdfFiles(e.target.files);
       pdfInput.value = '';
     });
+    setupDropzone('pdf-drop', handlePdfFiles);
 
     function renderPdfList() {
       pdfList.innerHTML = '';
@@ -1720,13 +1797,17 @@
       if (!btn) return;
       const i = Number(btn.dataset.idx);
       const act = btn.dataset.act;
-      if (act === 'del') pdfItems.splice(i, 1);
+      if (act === 'del') {
+        if (pdfItems[i]) URL.revokeObjectURL(pdfItems[i].src);
+        pdfItems.splice(i, 1);
+      }
       if (act === 'up' && i > 0) [pdfItems[i - 1], pdfItems[i]] = [pdfItems[i], pdfItems[i - 1]];
       if (act === 'down' && i < pdfItems.length - 1) [pdfItems[i + 1], pdfItems[i]] = [pdfItems[i], pdfItems[i + 1]];
       renderPdfList();
     });
 
     pdfClearBtn.addEventListener('click', () => {
+      pdfItems.forEach(item => URL.revokeObjectURL(item.src));
       pdfItems = [];
       renderPdfList();
     });
@@ -1735,7 +1816,7 @@
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onerror = () => reject(new Error('Invalid image'));
         img.src = src;
       });
     }
@@ -1756,7 +1837,6 @@
         byteOffset += u8.length;
       }
 
-      // Prepare each image as clean RGB JPEG bytes
       const prepared = [];
       for (const item of items) {
         const img = await loadImageElement(item.src);
@@ -1765,8 +1845,8 @@
         const maxSide = 1800;
         if (wImg > maxSide || hImg > maxSide) {
           const r = Math.min(maxSide / wImg, maxSide / hImg);
-          wImg = Math.round(wImg * r);
-          hImg = Math.round(hImg * r);
+          wImg = Math.max(1, Math.round(wImg * r));
+          hImg = Math.max(1, Math.round(hImg * r));
         }
         const c = document.createElement('canvas');
         c.width = wImg;
@@ -1788,6 +1868,7 @@
       const offsets = new Array(totalObjs + 1).fill(0);
 
       pushStr('%PDF-1.4\n');
+      pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
 
       // Obj 1: Catalog
       offsets[1] = byteOffset;
@@ -1799,7 +1880,6 @@
       offsets[2] = byteOffset;
       pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsRefs.join(' ')} ] /Count ${n} >>\nendobj\n`);
 
-      // Pages & Image Objects
       for (let i = 0; i < n; i++) {
         const { wImg, hImg, jpegBytes } = prepared[i];
         const imgId = 3 + i * 3;
@@ -1826,7 +1906,6 @@
           offY = 0;
         }
 
-        // Image XObject
         offsets[imgId] = byteOffset;
         pushStr(
           `${imgId} 0 obj\n` +
@@ -1837,12 +1916,10 @@
         pushBytes(jpegBytes);
         pushStr('\nendstream\nendobj\n');
 
-        // Content Stream
         const streamCmd = `q ${drawW} 0 0 ${drawH} ${offX} ${offY} cm /Im0 Do Q\n`;
         offsets[contentId] = byteOffset;
         pushStr(`${contentId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
 
-        // Page Object
         offsets[pageId] = byteOffset;
         pushStr(
           `${pageId} 0 obj\n` +
@@ -1852,7 +1929,6 @@
         );
       }
 
-      // Cross-reference table (exact 20-byte entries)
       const xrefOffset = byteOffset;
       pushStr(`xref\n0 ${totalObjs + 1}\n`);
       pushStr('0000000000 65535 f \n');
@@ -1862,7 +1938,6 @@
 
       pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
 
-      // Merge all Uint8Arrays into one Blob
       const merged = new Uint8Array(byteOffset);
       let pos = 0;
       for (const ch of chunks) { merged.set(ch, pos); pos += ch.length; }
@@ -1875,12 +1950,18 @@
       pdfBuildBtn.textContent = 'Building PDF Offline...';
       try {
         const layout = document.getElementById('pdf-layout').value;
-        const rawName = (document.getElementById('pdf-filename').value || 'Shikuzora-Document').replace(/\.pdf$/i, '');
+        const rawName = (document.getElementById('pdf-filename').value || '')
+          .trim()
+          .replace(/[<>:"/\\|?*]+/g, '-')
+          .replace(/\.pdf$/i, '') || 'Shikuzora-Document';
+        const pageCount = pdfItems.length;
         const blob = await buildPurePdf(pdfItems, layout);
         triggerDownload(blob, `${rawName}.pdf`);
-        celebrate(`Created ${pdfItems.length}-page PDF with zero watermarks!`);
+        celebrate(`Created ${pageCount}-page PDF with zero watermarks!`);
+      } catch (_) {
+        showError('Could not build PDF. Remove any unsupported image and try again.');
       } finally {
-        pdfBuildBtn.disabled = false;
+        pdfBuildBtn.disabled = pdfItems.length === 0;
         pdfBuildBtn.textContent = 'Build & Download PDF ↓';
       }
     });
@@ -1933,18 +2014,22 @@
     const mShd = document.getElementById('m-shd');
     const mMac = document.getElementById('m-mac');
 
-    [mPad, mRad, mShd, mMac].forEach(el => {
-      el.addEventListener('input', () => {
-        document.getElementById('m-pad-val').textContent = mPad.value + ' px';
-        document.getElementById('m-rad-val').textContent = mRad.value + ' px';
-        document.getElementById('m-shd-val').textContent = mShd.value + ' px';
-        renderMockup();
-      });
-    });
+    function syncMockControls() {
+      document.getElementById('m-pad-val').textContent = mPad.value + ' px';
+      document.getElementById('m-rad-val').textContent = mRad.value + ' px';
+      document.getElementById('m-shd-val').textContent = mShd.value + ' px';
+      renderMockup();
+    }
+    [mPad, mRad, mShd].forEach(el => el.addEventListener('input', syncMockControls));
+    mMac.addEventListener('change', syncMockControls);
 
-    document.getElementById('mock-input').addEventListener('change', e => {
-      const file = e.target.files[0];
+    function handleMockFiles(fileList) {
+      const file = fileList && fileList[0];
       if (!file) return;
+      if (file.type && !file.type.startsWith('image/')) {
+        showError('Please choose a valid screenshot (JPG, PNG, or WebP).');
+        return;
+      }
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
@@ -1955,8 +2040,19 @@
         mockDlBtn.style.display = 'inline-flex';
         renderMockup();
       };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showError('Could not load this image format. Please use JPG, PNG, or WebP.');
+      };
       img.src = url;
+    }
+
+    const mockInput = document.getElementById('mock-input');
+    mockInput.addEventListener('change', e => {
+      handleMockFiles(e.target.files);
+      mockInput.value = '';
     });
+    setupDropzone('mock-drop', handleMockFiles);
 
     function roundRectPath(g, x, y, width, height, r) {
       const rad = Math.min(r, width / 2, height / 2);
@@ -1971,19 +2067,20 @@
 
     function renderMockup() {
       if (!mockImg) return;
-      const pad = Number(mPad.value);
-      const rad = Number(mRad.value);
-      const shd = Number(mShd.value);
+      let pad = Number(mPad.value);
+      let rad = Number(mRad.value);
+      let shd = Number(mShd.value);
       const showMac = mMac.checked;
-      const headerH = showMac ? 38 : 0;
+      let headerH = showMac ? 38 : 0;
 
-      // Keep crisp high-res cap around 1400px for smooth export
+      // Cap longest side so tall phone screenshots stay crisp and mobile-safe
       let imgW = mockImg.naturalWidth;
       let imgH = mockImg.naturalHeight;
-      if (imgW > 1400) {
-        const s = 1400 / imgW;
-        imgW = Math.round(imgW * s);
-        imgH = Math.round(imgH * s);
+      const maxImgSide = 1400;
+      if (Math.max(imgW, imgH) > maxImgSide) {
+        const s = maxImgSide / Math.max(imgW, imgH);
+        imgW = Math.max(1, Math.round(imgW * s));
+        imgH = Math.max(1, Math.round(imgH * s));
       }
 
       let frameW = imgW;
@@ -1998,11 +2095,25 @@
         else ch = Math.round(cw / targetAspect);
       }
 
+      // Guard final canvas dimensions against mobile GPU/RAM limits
+      const maxCanvasSide = 2200;
+      if (Math.max(cw, ch) > maxCanvasSide) {
+        const s = maxCanvasSide / Math.max(cw, ch);
+        cw = Math.round(cw * s);
+        ch = Math.round(ch * s);
+        imgW = Math.round(imgW * s);
+        imgH = Math.round(imgH * s);
+        headerH = showMac ? Math.max(24, Math.round(headerH * s)) : 0;
+        frameW = imgW;
+        frameH = imgH + headerH;
+        rad = Math.round(rad * s);
+        shd = Math.round(shd * s);
+      }
+
       mockCanvas.width = cw;
       mockCanvas.height = ch;
       const g = mockCanvas.getContext('2d');
 
-      // Gradient Background
       const th = mockThemes[mockThemeIdx];
       const grad = g.createLinearGradient(0, 0, cw, ch);
       grad.addColorStop(0, th.stops[0]);
@@ -2014,7 +2125,6 @@
       const fx = Math.round((cw - frameW) / 2);
       const fy = Math.round((ch - frameH) / 2);
 
-      // Soft Shadow behind window frame
       g.save();
       g.shadowColor = 'rgba(0, 0, 0, 0.65)';
       g.shadowBlur = shd * 1.4;
@@ -2024,7 +2134,6 @@
       g.fill();
       g.restore();
 
-      // Clipped Window Interior
       g.save();
       roundRectPath(g, fx, fy, frameW, frameH, rad);
       g.clip();
@@ -2032,11 +2141,14 @@
       if (showMac) {
         g.fillStyle = '#1b1b26';
         g.fillRect(fx, fy, frameW, headerH);
+        const dotR = Math.max(4, Math.round(headerH * 0.16));
+        const dotGap = Math.max(14, Math.round(headerH * 0.52));
+        const dotStart = Math.max(dotGap, Math.round(rad * 0.72));
         const dots = ['#ff5f56', '#ffbd2e', '#27c93f'];
         dots.forEach((col, i) => {
           g.fillStyle = col;
           g.beginPath();
-          g.arc(fx + 20 + i * 20, fy + headerH / 2, 6, 0, Math.PI * 2);
+          g.arc(fx + dotStart + i * dotGap, fy + headerH / 2, dotR, 0, Math.PI * 2);
           g.fill();
         });
       }
@@ -2044,7 +2156,6 @@
       g.drawImage(mockImg, fx, fy + headerH, imgW, imgH);
       g.restore();
 
-      // Crisp 1px glass border
       g.save();
       roundRectPath(g, fx, fy, frameW, frameH, rad);
       g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
@@ -2055,9 +2166,20 @@
 
     mockDlBtn.addEventListener('click', () => {
       if (!mockImg) return;
-      const blob = dataUrlToBlob(mockCanvas.toDataURL('image/png'));
-      triggerDownload(blob, 'shikuzora-mockup.png');
-      celebrate('HD Mockup downloaded! Subscribe to @Shikuzora for more.');
+      if (mockCanvas.toBlob) {
+        mockCanvas.toBlob(blob => {
+          if (!blob) {
+            showError('Export failed on this image size. Try a smaller padding or screenshot.');
+            return;
+          }
+          triggerDownload(blob, 'shikuzora-mockup.png');
+          celebrate('HD Mockup downloaded! Subscribe to @Shikuzora for more.');
+        }, 'image/png');
+      } else {
+        const blob = dataUrlToBlob(mockCanvas.toDataURL('image/png'));
+        triggerDownload(blob, 'shikuzora-mockup.png');
+        celebrate('HD Mockup downloaded! Subscribe to @Shikuzora for more.');
+      }
     });
 
     // =========================================================
@@ -2074,6 +2196,7 @@
     let totalSec = 25 * 60;
     let leftSec = totalSec;
     let timerInterval = null;
+    let endTime = null;
     let completedSessions = 0;
 
     function updateTimerUI() {
@@ -2084,11 +2207,38 @@
       timerArc.style.strokeDashoffset = (CIRC * progress).toFixed(2);
     }
 
+    function stopTimer(resetLabel = true) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      endTime = null;
+      timerStartBtn.textContent = resetLabel
+        ? 'Start Focus ▶'
+        : (leftSec > 0 && leftSec < totalSec ? 'Resume ▶' : 'Start Focus ▶');
+    }
+
+    function tickTimer() {
+      if (!endTime) return;
+      const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+      if (remaining !== leftSec) {
+        leftSec = remaining;
+        updateTimerUI();
+      }
+      if (leftSec <= 0) {
+        stopTimer(true);
+        completedSessions++;
+        sessionsBadge.textContent = 'Sessions: ' + completedSessions;
+        playChime();
+        celebrate('Focus session complete! Great work.');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && timerInterval) tickTimer();
+    });
+
     document.querySelectorAll('#timer-presets .chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerStartBtn.textContent = 'Start Focus ▶';
+        stopTimer(true);
         document.querySelectorAll('#timer-presets .chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         totalSec = Number(chip.dataset.min) * 60;
@@ -2100,37 +2250,26 @@
 
     timerStartBtn.addEventListener('click', () => {
       if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerStartBtn.textContent = 'Resume ▶';
+        tickTimer();
+        stopTimer(false);
       } else {
-        if (leftSec <= 0) leftSec = totalSec;
-        timerStartBtn.textContent = 'Pause ⏸';
-        timerInterval = setInterval(() => {
-          leftSec--;
+        if (leftSec <= 0) {
+          leftSec = totalSec;
           updateTimerUI();
-          if (leftSec <= 0) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerStartBtn.textContent = 'Start Focus ▶';
-            completedSessions++;
-            sessionsBadge.textContent = 'Sessions: ' + completedSessions;
-            playChime();
-            celebrate('Focus session complete! Great work.');
-          }
-        }, 1000);
+        }
+        endTime = Date.now() + leftSec * 1000;
+        timerStartBtn.textContent = 'Pause ⏸';
+        timerInterval = setInterval(tickTimer, 250);
       }
     });
 
     timerResetBtn.addEventListener('click', () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
+      stopTimer(true);
       leftSec = totalSec;
-      timerStartBtn.textContent = 'Start Focus ▶';
       updateTimerUI();
     });
 
-    // Procedural Offline Ambient Sound Engine (Zero external MP3s)
+    // Procedural Offline Ambient Sound Engine (Click-Free Seamless Loop)
     let audioCtx = null;
     let masterGain = null;
     let activeNodes = [];
@@ -2153,9 +2292,11 @@
         try { n.disconnect(); } catch (_) {}
       });
       activeNodes = [];
+      currentSoundMode = 'off';
     }
 
     function startAmbientAudio(mode) {
+      if (mode === currentSoundMode && mode !== 'off') return;
       stopAmbientAudio();
       currentSoundMode = mode;
       if (mode === 'off') return;
@@ -2163,19 +2304,28 @@
 
       if (mode === 'brown' || mode === 'rain') {
         const bufSize = audioCtx.sampleRate * 3;
-        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
+        const fadeLen = Math.min(Math.floor(audioCtx.sampleRate * 0.08), Math.floor(bufSize / 4));
+        const raw = new Float32Array(bufSize + fadeLen);
         let lastOut = 0;
-        for (let i = 0; i < bufSize; i++) {
+        for (let i = 0; i < raw.length; i++) {
           const white = Math.random() * 2 - 1;
           if (mode === 'brown') {
-            data[i] = (lastOut + 0.02 * white) / 1.02;
-            lastOut = data[i];
-            data[i] *= 3.2;
+            raw[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = raw[i];
+            raw[i] *= 3.2;
           } else {
-            data[i] = white * 0.45;
+            raw[i] = white * 0.45;
           }
         }
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = raw[i];
+        // Blend loop seam so the 3s loop has zero click/pop
+        for (let i = 0; i < fadeLen; i++) {
+          const t = i / fadeLen;
+          data[i] = raw[i] * t + raw[bufSize + i] * (1 - t);
+        }
+
         const src = audioCtx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
