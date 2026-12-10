@@ -879,6 +879,153 @@
       text-decoration: none;
       white-space: nowrap;
     }
+
+    /* =======================================================
+       AUTO SEASONAL CHRISTMAS THEME (Active Dec 1 – Dec 28)
+       Reverts to normal Shikuzora theme automatically on Dec 29
+       ======================================================= */
+    body.xmas-theme {
+      background: #060a14;
+    }
+    body.xmas-theme .ambient {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 50% 58%, rgba(251, 191, 36, 0.08) 0%, rgba(6, 10, 20, 0) 62%);
+    }
+    body.xmas-theme .pulse-ring {
+      border-color: rgba(251, 191, 36, 0.72);
+      box-shadow: 0 0 34px rgba(220, 38, 38, 0.38), inset 0 0 18px rgba(255, 255, 255, 0.14);
+    }
+    body.xmas-theme .pulse-ring::before,
+    body.xmas-theme .pulse-ring::after {
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+    body.xmas-theme .pulse-dot {
+      background: #ef4444;
+      box-shadow: 0 0 20px #ef4444, 0 0 10px #fbbf24;
+    }
+    body.xmas-theme .logo-wrap {
+      filter: drop-shadow(0 0 32px rgba(239, 68, 68, 0.34)) drop-shadow(0 0 16px rgba(251, 191, 36, 0.22));
+    }
+    body.xmas-theme .brand-jp {
+      color: #fbbf24;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+    }
+    body.xmas-theme .progress-fill {
+      background: linear-gradient(90deg, #dc2626, #fbbf24, #10b981);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.7);
+    }
+    body.xmas-theme .card,
+    body.xmas-theme .lab-header,
+    body.xmas-theme .tool-panel {
+      background: rgba(11, 16, 28, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.72),
+        0 0 38px rgba(220, 38, 38, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    body.xmas-theme .pill {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fcd34d;
+    }
+    body.xmas-theme .pill-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px #fbbf24;
+    }
+    body.xmas-theme .policy-item h3,
+    body.xmas-theme .field label span,
+    body.xmas-theme .timer-mode-lbl {
+      color: #fbbf24;
+    }
+    body.xmas-theme .policy-box::-webkit-scrollbar-thumb,
+    body.xmas-theme #stage-lab::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #dc2626, #fbbf24);
+    }
+    body.xmas-theme .consent-row {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+    body.xmas-theme .consent-row input[type="checkbox"],
+    body.xmas-theme input[type="range"] {
+      accent-color: #ef4444;
+    }
+    body.xmas-theme .link-note {
+      color: #fcd34d !important;
+      background: rgba(220, 38, 38, 0.10);
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+    body.xmas-theme .btn-primary {
+      background: linear-gradient(135deg, #b91c1c, #dc2626 52%, #d97706);
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    body.xmas-theme .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 14px 36px rgba(239, 68, 68, 0.56), 0 0 18px rgba(251, 191, 36, 0.25);
+    }
+    body.xmas-theme .tool-tab {
+      background: rgba(11, 16, 28, 0.78);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    body.xmas-theme .tool-tab:hover {
+      border-color: rgba(251, 191, 36, 0.52);
+    }
+    body.xmas-theme .tool-tab.active {
+      background: linear-gradient(145deg, rgba(185, 28, 28, 0.30), rgba(16, 185, 129, 0.12), rgba(11, 16, 28, 0.94));
+      border-color: #fbbf24;
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    body.xmas-theme .tool-tab.active .t-sub {
+      color: #fcd34d;
+    }
+    body.xmas-theme .dropzone {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    body.xmas-theme .dropzone:hover,
+    body.xmas-theme .dropzone.dragover {
+      border-color: #ef4444;
+      background: rgba(220, 38, 38, 0.12);
+    }
+    body.xmas-theme .chip:hover,
+    body.xmas-theme .chip.active {
+      background: rgba(220, 38, 38, 0.24);
+      border-color: #fbbf24;
+    }
+    body.xmas-theme input[type="number"]:focus,
+    body.xmas-theme input[type="text"]:focus,
+    body.xmas-theme select:focus {
+      border-color: #fbbf24;
+    }
+    body.xmas-theme .mini-btn:hover {
+      background: #dc2626;
+      border-color: #fbbf24;
+    }
+    body.xmas-theme #timer-arc {
+      stroke: #ef4444;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.65)) !important;
+    }
+    body.xmas-theme .timer-digits {
+      text-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+    }
+    body.xmas-theme .lab-footer {
+      background: rgba(11, 16, 28, 0.80);
+      border-color: rgba(251, 191, 36, 0.18);
+    }
+    body.xmas-theme #toast {
+      background: rgba(11, 16, 28, 0.96);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78), 0 0 22px rgba(220, 38, 38, 0.22);
+    }
+    body.xmas-theme #replay-btn:hover,
+    body.xmas-theme .btn-ghost:hover {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: rgba(220, 38, 38, 0.14);
+    }
+    body.xmas-theme .channel-link:hover {
+      color: #fcd34d;
+    }
   </style>
 </head>
 <body>
@@ -1319,15 +1466,26 @@
 
   <script>
     // =========================================================
-    // 1. INTERACTIVE COSMIC PARTICLE BACKGROUND
+    // 0. AUTO SEASONAL CHRISTMAS THEME (Dec 1 – Dec 28)
+    //    Reverts to normal automatically on Dec 29 (3 days after Christmas)
+    // =========================================================
+    const urlThemeParam = new URLSearchParams(window.location.search).get('theme');
+    const todayDate = new Date();
+    const isSeasonalWindow = (todayDate.getMonth() === 11 && todayDate.getDate() >= 1 && todayDate.getDate() <= 28);
+    const isChristmasTheme = urlThemeParam === 'normal' ? false : (urlThemeParam === 'xmas' || isSeasonalWindow);
+    if (isChristmasTheme) {
+      document.body.classList.add('xmas-theme');
+    }
+
+    // =========================================================
+    // 1. INTERACTIVE COSMIC / WINTER CHRISTMAS CANVAS
     // =========================================================
     const canvas = document.getElementById('bg');
     const ctx = canvas.getContext('2d');
-    let w, h, stars = [], sparks = [];
+    let w = 0, h = 0, stars = [], flakes = [], fairyLights = [], sparks = [];
+    let frameTick = 0;
 
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
+    function initParticles() {
       stars = Array.from({ length: 85 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -1337,12 +1495,55 @@
         orange: Math.random() < 0.32,
         a: Math.random() * 0.6 + 0.25
       }));
+
+      if (isChristmasTheme) {
+        const flakeCount = Math.min(72, Math.max(36, Math.round(w / 20)));
+        flakes = Array.from({ length: flakeCount }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.4 + 0.9,
+          vy: Math.random() * 0.75 + 0.35,
+          drift: Math.random() * Math.PI * 2,
+          driftSpeed: Math.random() * 0.015 + 0.008,
+          gold: Math.random() < 0.14,
+          a: Math.random() * 0.55 + 0.25
+        }));
+
+        const bulbCount = Math.max(10, Math.min(24, Math.floor(w / 62)));
+        const palette = ['#ef4444', '#fbbf24', '#10b981', '#93c5fd'];
+        fairyLights = Array.from({ length: bulbCount }, (_, i) => {
+          const t = bulbCount > 1 ? i / (bulbCount - 1) : 0.5;
+          const sag = Math.sin(t * Math.PI) * 16;
+          return {
+            x: 16 + t * (w - 32),
+            y: 12 + sag,
+            color: palette[i % palette.length],
+            phase: i * 0.65
+          };
+        });
+      }
+    }
+
+    function resize() {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      const majorWidthChange = Math.abs(nextW - w) > 50 || stars.length === 0;
+      w = canvas.width = nextW;
+      h = canvas.height = nextH;
+      if (majorWidthChange) {
+        initParticles();
+      } else {
+        stars.forEach(s => { s.x = Math.min(s.x, w); s.y = Math.min(s.y, h); });
+        flakes.forEach(f => { f.x = Math.min(f.x, w); f.y = Math.min(f.y, h); });
+      }
     }
     window.addEventListener('resize', resize);
     resize();
 
     function spawnBurst(x, y, count = 42) {
+      const xmasColors = ['#ef4444', '#fbbf24', '#34d399', '#ffffff'];
       for (let i = 0; i < count; i++) {
+        if (sparks.length > 150) sparks.shift();
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 6 + 1.5;
         sparks.push({
@@ -1351,6 +1552,7 @@
           vy: Math.sin(angle) * speed,
           size: Math.random() * 4.5 + 1.8,
           hue: Math.random() * 28 + 14,
+          color: isChristmasTheme ? xmasColors[i % xmasColors.length] : null,
           life: 1
         });
       }
@@ -1358,19 +1560,22 @@
 
     window.addEventListener('pointermove', e => {
       if (Math.random() < 0.45) {
+        if (sparks.length > 150) sparks.shift();
         sparks.push({
           x: e.clientX, y: e.clientY,
           vx: (Math.random() - 0.5) * 1.4,
           vy: (Math.random() - 0.5) * 1.4,
           size: Math.random() * 2.8 + 1,
           hue: Math.random() * 25 + 16,
+          color: isChristmasTheme ? (Math.random() < 0.5 ? '#fbbf24' : '#ffffff') : null,
           life: 0.9
         });
       }
     });
 
     function loop() {
-      ctx.fillStyle = 'rgba(7, 7, 11, 0.22)';
+      frameTick++;
+      ctx.fillStyle = isChristmasTheme ? 'rgba(6, 10, 20, 0.28)' : 'rgba(7, 7, 11, 0.22)';
       ctx.fillRect(0, 0, w, h);
 
       for (let i = 0; i < stars.length; i++) {
@@ -1379,9 +1584,15 @@
         if (s.x < 0) s.x = w; if (s.x > w) s.x = 0;
         if (s.y < 0) s.y = h; if (s.y > h) s.y = 0;
 
-        ctx.fillStyle = s.orange
-          ? `rgba(255, 100, 20, ${s.a})`
-          : `rgba(235, 240, 255, ${s.a * 0.7})`;
+        if (isChristmasTheme) {
+          ctx.fillStyle = s.orange
+            ? `rgba(251, 191, 36, ${s.a * 0.75})`
+            : `rgba(220, 235, 255, ${s.a * 0.55})`;
+        } else {
+          ctx.fillStyle = s.orange
+            ? `rgba(255, 100, 20, ${s.a})`
+            : `rgba(235, 240, 255, ${s.a * 0.7})`;
+        }
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -1391,7 +1602,9 @@
           const dx = s.x - s2.x, dy = s.y - s2.y;
           const dist = dx * dx + dy * dy;
           if (dist < 11000) {
-            ctx.strokeStyle = `rgba(255, 95, 20, ${(1 - dist / 11000) * 0.12})`;
+            ctx.strokeStyle = isChristmasTheme
+              ? `rgba(251, 191, 36, ${(1 - dist / 11000) * 0.08})`
+              : `rgba(255, 95, 20, ${(1 - dist / 11000) * 0.12})`;
             ctx.lineWidth = 0.7;
             ctx.beginPath();
             ctx.moveTo(s.x, s.y);
@@ -1401,16 +1614,72 @@
         }
       }
 
+      if (isChristmasTheme) {
+        // Gentle Snowfall
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.drift += f.driftSpeed;
+          f.x += Math.sin(f.drift) * 0.45;
+          f.y += f.vy;
+          if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+          if (f.x < -6) f.x = w + 6;
+          if (f.x > w + 6) f.x = -6;
+
+          ctx.fillStyle = f.gold
+            ? `rgba(253, 224, 71, ${f.a * 0.75})`
+            : `rgba(241, 248, 255, ${f.a})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle Top Fairy-Light Garland
+        if (fairyLights.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(fairyLights[0].x, fairyLights[0].y - 3);
+          for (let i = 1; i < fairyLights.length; i++) {
+            ctx.lineTo(fairyLights[i].x, fairyLights[i].y - 3);
+          }
+          ctx.stroke();
+
+          for (let i = 0; i < fairyLights.length; i++) {
+            const b = fairyLights[i];
+            const twinkle = 0.45 + 0.55 * Math.sin(frameTick * 0.045 + b.phase);
+            ctx.globalAlpha = twinkle * 0.25;
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.55 + twinkle * 0.45;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
         p.x += p.vx; p.y += p.vy;
         p.vx *= 0.97; p.vy *= 0.97;
         p.life -= 0.018;
         if (p.life <= 0) { sparks.splice(i, 1); continue; }
-        ctx.fillStyle = `hsla(${p.hue}, 100%, 56%, ${p.life})`;
+        ctx.save();
+        if (p.color) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+        } else {
+          ctx.fillStyle = `hsla(${p.hue}, 100%, 56%, ${p.life})`;
+        }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
       requestAnimationFrame(loop);
     }
@@ -1574,6 +1843,9 @@
       });
     });
 
+    // Reusable scratch canvas (prevents iOS Safari canvas-memory crashes)
+    const workCanvas = document.createElement('canvas');
+
     // =========================================================
     // 3. TOOL 1: EXACT-KB IMAGE COMPRESSOR
     // =========================================================
@@ -1631,6 +1903,10 @@
       const img = new Image();
       img.onload = () => {
         URL.revokeObjectURL(url);
+        if (!img.naturalWidth || !img.naturalHeight) {
+          showError('This image appears empty or corrupted.');
+          return;
+        }
         compSourceFile = file;
         compSourceImg = img;
         compRunBtn.disabled = false;
@@ -1659,18 +1935,16 @@
       }
       const targetW = Math.max(40, Math.round(baseW * scale));
       const targetH = Math.max(40, Math.round(baseH * scale));
-      const c = document.createElement('canvas');
-      c.width = targetW;
-      c.height = targetH;
-      const g = c.getContext('2d');
+      workCanvas.width = targetW;
+      workCanvas.height = targetH;
+      const g = workCanvas.getContext('2d');
       g.fillStyle = '#ffffff';
       g.fillRect(0, 0, targetW, targetH);
       g.drawImage(img, 0, 0, targetW, targetH);
 
-      let dataUrl = c.toDataURL(mime, quality);
-      // Fallback safely to JPEG if browser lacks WebP canvas encoding
+      let dataUrl = workCanvas.toDataURL(mime, quality);
       if (mime === 'image/webp' && !dataUrl.startsWith('data:image/webp')) {
-        dataUrl = c.toDataURL('image/jpeg', quality);
+        dataUrl = workCanvas.toDataURL('image/jpeg', quality);
       }
       const blob = dataUrlToBlob(dataUrl);
       return { dataUrl, blob, targetW, targetH };
@@ -1686,28 +1960,34 @@
       let scale = 1.0;
       let best = null;
 
-      for (let pass = 0; pass < 12; pass++) {
-        const lowCheck = renderCanvas(compSourceImg, scale, maxW, mime, 0.08);
-        if (lowCheck.blob.size <= targetBytes) {
-          let lo = 0.08, hi = 0.98;
-          best = lowCheck;
-          for (let step = 0; step < 9; step++) {
-            const mid = (lo + hi) / 2;
-            const attempt = renderCanvas(compSourceImg, scale, maxW, mime, mid);
-            if (attempt.blob.size <= targetBytes) {
-              best = attempt;
-              lo = mid;
-            } else {
-              hi = mid;
+      try {
+        for (let pass = 0; pass < 12; pass++) {
+          const lowCheck = renderCanvas(compSourceImg, scale, maxW, mime, 0.08);
+          if (lowCheck.blob.size <= targetBytes) {
+            let lo = 0.08, hi = 0.98;
+            best = lowCheck;
+            for (let step = 0; step < 9; step++) {
+              const mid = (lo + hi) / 2;
+              const attempt = renderCanvas(compSourceImg, scale, maxW, mime, mid);
+              if (attempt.blob.size <= targetBytes) {
+                best = attempt;
+                lo = mid;
+              } else {
+                hi = mid;
+              }
             }
+            break;
           }
-          break;
+          best = lowCheck;
+          if (lowCheck.targetW <= 45 && lowCheck.targetH <= 45) break;
+          scale *= 0.75;
         }
-        best = lowCheck;
-        if (lowCheck.targetW <= 45 && lowCheck.targetH <= 45) break;
-        scale *= 0.75;
+      } finally {
+        workCanvas.width = 0;
+        workCanvas.height = 0;
       }
 
+      if (!best) return;
       compResultBlob = best.blob;
       compEmpty.style.display = 'none';
       compPreviewImg.src = best.dataUrl;
@@ -1756,7 +2036,6 @@
           skipped++;
           return;
         }
-        // Object URLs preserve exact selection order and save mobile RAM
         pdfItems.push({ name: file.name, src: URL.createObjectURL(file) });
       });
       if (skipped > 0) {
@@ -1782,9 +2061,9 @@
           <div class="pdf-item-meta">
             <span>Page ${idx + 1}</span>
             <div class="mini-btns">
-              <button class="mini-btn" data-act="up" data-idx="${idx}" title="Move left">‹</button>
-              <button class="mini-btn" data-act="down" data-idx="${idx}" title="Move right">›</button>
-              <button class="mini-btn" data-act="del" data-idx="${idx}" title="Remove">×</button>
+              <button type="button" class="mini-btn" data-act="up" data-idx="${idx}" title="Move left">‹</button>
+              <button type="button" class="mini-btn" data-act="down" data-idx="${idx}" title="Move right">›</button>
+              <button type="button" class="mini-btn" data-act="del" data-idx="${idx}" title="Remove">×</button>
             </div>
           </div>
         `;
@@ -1815,7 +2094,10 @@
     function loadImageElement(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.onload = () => resolve(img);
+        img.onload = () => {
+          if (!img.naturalWidth || !img.naturalHeight) reject(new Error('Invalid image'));
+          else resolve(img);
+        };
         img.onerror = () => reject(new Error('Invalid image'));
         img.src = src;
       });
@@ -1838,29 +2120,33 @@
       }
 
       const prepared = [];
-      for (const item of items) {
-        const img = await loadImageElement(item.src);
-        let wImg = img.naturalWidth;
-        let hImg = img.naturalHeight;
-        const maxSide = 1800;
-        if (wImg > maxSide || hImg > maxSide) {
-          const r = Math.min(maxSide / wImg, maxSide / hImg);
-          wImg = Math.max(1, Math.round(wImg * r));
-          hImg = Math.max(1, Math.round(hImg * r));
-        }
-        const c = document.createElement('canvas');
-        c.width = wImg;
-        c.height = hImg;
-        const g = c.getContext('2d');
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, wImg, hImg);
-        g.drawImage(img, 0, 0, wImg, hImg);
+      try {
+        for (const item of items) {
+          const img = await loadImageElement(item.src);
+          let wImg = img.naturalWidth;
+          let hImg = img.naturalHeight;
+          const maxSide = 1800;
+          if (wImg > maxSide || hImg > maxSide) {
+            const r = Math.min(maxSide / wImg, maxSide / hImg);
+            wImg = Math.max(1, Math.round(wImg * r));
+            hImg = Math.max(1, Math.round(hImg * r));
+          }
+          workCanvas.width = wImg;
+          workCanvas.height = hImg;
+          const g = workCanvas.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, wImg, hImg);
+          g.drawImage(img, 0, 0, wImg, hImg);
 
-        const dataUrl = c.toDataURL('image/jpeg', 0.90);
-        const bin = atob(dataUrl.split(',')[1]);
-        const jpegBytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
-        prepared.push({ wImg, hImg, jpegBytes });
+          const dataUrl = workCanvas.toDataURL('image/jpeg', 0.90);
+          const bin = atob(dataUrl.split(',')[1]);
+          const jpegBytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+          prepared.push({ wImg, hImg, jpegBytes });
+        }
+      } finally {
+        workCanvas.width = 0;
+        workCanvas.height = 0;
       }
 
       const n = prepared.length;
@@ -1870,11 +2156,9 @@
       pushStr('%PDF-1.4\n');
       pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
 
-      // Obj 1: Catalog
       offsets[1] = byteOffset;
       pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-      // Obj 2: Pages
       const kidsRefs = [];
       for (let i = 0; i < n; i++) kidsRefs.push(`${5 + i * 3} 0 R`);
       offsets[2] = byteOffset;
@@ -1946,6 +2230,7 @@
 
     pdfBuildBtn.addEventListener('click', async () => {
       if (pdfItems.length === 0) return;
+      const snapshot = pdfItems.slice();
       pdfBuildBtn.disabled = true;
       pdfBuildBtn.textContent = 'Building PDF Offline...';
       try {
@@ -1954,10 +2239,9 @@
           .trim()
           .replace(/[<>:"/\\|?*]+/g, '-')
           .replace(/\.pdf$/i, '') || 'Shikuzora-Document';
-        const pageCount = pdfItems.length;
-        const blob = await buildPurePdf(pdfItems, layout);
+        const blob = await buildPurePdf(snapshot, layout);
         triggerDownload(blob, `${rawName}.pdf`);
-        celebrate(`Created ${pageCount}-page PDF with zero watermarks!`);
+        celebrate(`Created ${snapshot.length}-page PDF with zero watermarks!`);
       } catch (_) {
         showError('Could not build PDF. Remove any unsupported image and try again.');
       } finally {
@@ -2034,6 +2318,10 @@
       const img = new Image();
       img.onload = () => {
         URL.revokeObjectURL(url);
+        if (!img.naturalWidth || !img.naturalHeight) {
+          showError('This image appears empty or corrupted.');
+          return;
+        }
         mockImg = img;
         mockEmpty.style.display = 'none';
         mockCanvas.style.display = 'block';
@@ -2073,7 +2361,6 @@
       const showMac = mMac.checked;
       let headerH = showMac ? 38 : 0;
 
-      // Cap longest side so tall phone screenshots stay crisp and mobile-safe
       let imgW = mockImg.naturalWidth;
       let imgH = mockImg.naturalHeight;
       const maxImgSide = 1400;
@@ -2095,7 +2382,6 @@
         else ch = Math.round(cw / targetAspect);
       }
 
-      // Guard final canvas dimensions against mobile GPU/RAM limits
       const maxCanvasSide = 2200;
       if (Math.max(cw, ch) > maxCanvasSide) {
         const s = maxCanvasSide / Math.max(cw, ch);
@@ -2253,6 +2539,8 @@
         tickTimer();
         stopTimer(false);
       } else {
+        // Unlock AudioContext on direct tap so end-of-session chime always works on mobile
+        try { ensureAudio(); } catch (_) {}
         if (leftSec <= 0) {
           leftSec = totalSec;
           updateTimerUI();
@@ -2320,7 +2608,6 @@
         const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < bufSize; i++) data[i] = raw[i];
-        // Blend loop seam so the 3s loop has zero click/pop
         for (let i = 0; i < fadeLen; i++) {
           const t = i / fadeLen;
           data[i] = raw[i] * t + raw[bufSize + i] * (1 - t);
@@ -2383,7 +2670,9 @@
     document.getElementById('sound-vol').addEventListener('input', e => {
       const v = Number(e.target.value);
       document.getElementById('vol-lbl').textContent = v + '%';
-      if (masterGain) masterGain.gain.value = (v / 100) * 0.45;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime((v / 100) * 0.45, audioCtx.currentTime, 0.03);
+      }
     });
 
     updateTimerUI();
